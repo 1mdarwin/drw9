@@ -2,30 +2,41 @@
 
 namespace Drupal\Tests\extlink\FunctionalJavascript;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Testing the rel nofollow/follow functionality of External Links.
- *
- * @group Extlink
  */
-class ExtlinkTestNoFollow extends ExtlinkTestBase {
+#[Group('Extlink')]
+#[RunTestsInSeparateProcesses]
+class ExtlinkNoFollowTest extends ExtlinkTestBase {
 
   /**
-   * Checks to see if extlink and nofollow work together when both are enabled.
+   * {@inheritdoc}
    */
-  public function testExtlinkEnabledNoFollowEnabled(): void {
-    // No Follow Enabled.
+  public function setUp(): void {
+    parent::setUp();
+
     $this->config('extlink.settings')->set('extlink_nofollow', TRUE)->save();
 
     // Login.
     $this->drupalLogin($this->adminUser);
+  }
 
+  /**
+   * Checks to see if extlink and nofollow work together when both are enabled.
+   *
+   * @throws \Drupal\Core\Entity\EntityMalformedException
+   */
+  public function testExtlinkEnabledNoFollowEnabled(): void {
     // Create a node with an external link.
     $settings = [
       'type' => 'page',
       'title' => 'test page',
       'body' => [
         [
-          'value' => '<p><a href="http://google.com">Google!</a></p>',
+          'value' => '<p><a href="https://google.com">Google!</a></p>',
           'format' => $this->emptyFormat->id(),
         ],
       ],
@@ -48,16 +59,13 @@ class ExtlinkTestNoFollow extends ExtlinkTestBase {
   }
 
   /**
-   * Checks to see if external link no follow works with extlink disabled.
+   * Checks to see if external links no follow works with extlink disabled.
+   *
+   * @throws \Drupal\Core\Entity\EntityMalformedException
    */
   public function testExtlinkDisabledNoFollowEnabled(): void {
-    // No Follow Enabled, Disable Extlink.
-    $this->config('extlink.settings')->set('extlink_nofollow', TRUE)->save();
     $this->config('extlink.settings')->set('extlink_class', '0')->save();
     $this->config('extlink.settings')->set('extlink_mailto_class', '0')->save();
-
-    // Login.
-    $this->drupalLogin($this->adminUser);
 
     // Create a node with an external link.
     $settings = [
@@ -65,7 +73,7 @@ class ExtlinkTestNoFollow extends ExtlinkTestBase {
       'title' => 'test page',
       'body' => [
         [
-          'value' => '<p><a href="http://google.com">Google!</a></p>',
+          'value' => '<p><a href="https://google.com">Google!</a></p>',
           'format' => $this->emptyFormat->id(),
         ],
       ],
@@ -89,6 +97,8 @@ class ExtlinkTestNoFollow extends ExtlinkTestBase {
 
   /**
    * Checks to see if rel no follow is added if disabled.
+   *
+   * @throws \Drupal\Core\Entity\EntityMalformedException
    */
   public function testExtlinkDisabledNoFollowDisabled(): void {
     // No Follow Enabled, Extlink Disabled.
@@ -97,16 +107,13 @@ class ExtlinkTestNoFollow extends ExtlinkTestBase {
     $this->config('extlink.settings')->set('extlink_class', '0')->save();
     $this->config('extlink.settings')->set('extlink_mailto_class', '0')->save();
 
-    // Login.
-    $this->drupalLogin($this->adminUser);
-
     // Create a node with an external link.
     $settings = [
       'type' => 'page',
       'title' => 'test page',
       'body' => [
         [
-          'value' => '<p><a href="http://google.com">Google!</a></p>',
+          'value' => '<p><a href="https://google.com">Google!</a></p>',
           'format' => $this->emptyFormat->id(),
         ],
       ],
@@ -129,22 +136,18 @@ class ExtlinkTestNoFollow extends ExtlinkTestBase {
 
   /**
    * Checks to see if rel no follow is overridden.
+   *
+   * @throws \Drupal\Core\Entity\EntityMalformedException
    */
   public function testExtlinkNoFollowNoOverride(): void {
-    // No Follow Enabled, Extlink Disabled.
-    $this->config('extlink.settings')->set('extlink_nofollow', TRUE)->save();
     $this->config('extlink.settings')->set('extlink_follow_no_override', TRUE)->save();
-
-    // Login.
-    $this->drupalLogin($this->adminUser);
-
     // Create a node with an external link.
     $settings = [
       'type' => 'page',
       'title' => 'test page',
       'body' => [
         [
-          'value' => '<p><a href="http://google.com" rel="follow">Google!</a></p>',
+          'value' => '<p><a href="https://google.com" rel="follow">Google!</a></p>',
           'format' => $this->emptyFormat->id(),
         ],
       ],

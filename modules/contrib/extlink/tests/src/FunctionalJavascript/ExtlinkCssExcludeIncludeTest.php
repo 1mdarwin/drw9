@@ -2,15 +2,20 @@
 
 namespace Drupal\Tests\extlink\FunctionalJavascript;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Testing the CSS class exclusion/inclusion functionality of External Links.
- *
- * @group Extlink
  */
-class ExtlinkTestCssExcludeInclude extends ExtlinkTestBase {
+#[Group('Extlink')]
+#[RunTestsInSeparateProcesses]
+class ExtlinkCssExcludeIncludeTest extends ExtlinkTestBase {
 
   /**
    * Checks to see if an external link behaves as internal when it is forced.
+   *
+   * @throws \Drupal\Core\Entity\EntityMalformedException
    */
   public function testExtlinkCssExclusion(): void {
     // Add the CSS class to config.
@@ -25,7 +30,7 @@ class ExtlinkTestCssExcludeInclude extends ExtlinkTestBase {
       'title' => 'test page',
       'body' => [
         [
-          'value' => '<p class="my-exclusion-class"><a href="http://google.com">Google!</a></p>',
+          'value' => '<p class="my-exclusion-class"><a href="https://google.com">Google!</a></p>',
           'format' => $this->emptyFormat->id(),
         ],
       ],
@@ -44,6 +49,8 @@ class ExtlinkTestCssExcludeInclude extends ExtlinkTestBase {
 
   /**
    * Checks to see if an external link behaves as internal when it is forced.
+   *
+   * @throws \Drupal\Core\Entity\EntityMalformedException
    */
   public function testExtlinkCssInclusion(): void {
     // Add the CSS class to config.
@@ -70,7 +77,7 @@ class ExtlinkTestCssExcludeInclude extends ExtlinkTestBase {
     $page = $this->getSession()->getPage();
     $this->assertTrue($page->hasLink('Internal!'));
 
-    // Test that the link behaves as external.
+    // Test that the link behaves as an external link.
     $this->assertNotEmpty($page->find('css', '.my-inclusion-class a[class="ext"]'));
 
   }
