@@ -8,6 +8,9 @@
  */
 
 use Drupal\block\Entity\Block;
+use Drupal\Core\Entity\Entity\EntityViewDisplay;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\menu_link_content\Entity\MenuLinkContent;
 use Drupal\node\Entity\Node;
 
@@ -19,6 +22,8 @@ use Drupal\node\Entity\Node;
  * @noinspection PhpFullyQualifiedNameUsageInspection
  */
 function responsive_menu_test_install() {
+  _responsive_menu_test_create_body_field();
+
   $items = [
     'level1item1' => [
       'title' => 'Test page title for top level nav',
@@ -132,4 +137,43 @@ function _create_node(array $node_data) {
     ],
   ]);
   $node->save();
+}
+
+/**
+ * Creates the body field on the page content type.
+ *
+ * As of Drupal 11.4 the node module no longer provides the body field storage,
+ * so it is created here if it does not already exist.
+ *
+ * @throws \Drupal\Core\Entity\EntityStorageException
+ */
+function _responsive_menu_test_create_body_field() {
+  if (!FieldStorageConfig::loadByName('node', 'body')) {
+    FieldStorageConfig::create([
+      'field_name' => 'body',
+      'entity_type' => 'node',
+      'type' => 'text_with_summary',
+      'persist_with_no_fields' => TRUE,
+    ])->save();
+  }
+  if (!FieldConfig::loadByName('node', 'page', 'body')) {
+    FieldConfig::create([
+      'field_name' => 'body',
+      'entity_type' => 'node',
+      'bundle' => 'page',
+      'label' => 'Body',
+      'settings' => ['display_summary' => TRUE],
+    ])->save();
+  }
+  $display = EntityViewDisplay::load('node.page.default') ?? EntityViewDisplay::create([
+    'targetEntityType' => 'node',
+    'bundle' => 'page',
+    'mode' => 'default',
+    'status' => TRUE,
+  ]);
+  $display->setComponent('body', [
+    'label' => 'hidden',
+    'type' => 'text_default',
+    'weight' => 101,
+  ])->save();
 }

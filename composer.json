@@ -50,7 +50,7 @@
         "drupal/pathauto": "^1.9",
         "drupal/profile": "^1.7",
         "drupal/redirect": "^1.13",
-        "drupal/responsive_menu": "^4.4",
+        "drupal/responsive_menu": "^5.0",
         "drupal/simple_sitemap": "^4.1.1",
         "drupal/slick": "^3.0",
         "drupal/slick_extras": "^2.0",

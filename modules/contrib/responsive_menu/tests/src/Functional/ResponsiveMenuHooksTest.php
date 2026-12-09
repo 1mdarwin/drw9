@@ -3,6 +3,7 @@
 namespace Drupal\Tests\responsive_menu\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Class ResponsiveMenuHooks.
@@ -11,7 +12,8 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @group responsive_menu
  */
-class ResponsiveMenuHooks extends BrowserTestBase {
+#[RunTestsInSeparateProcesses]
+class ResponsiveMenuHooksTest extends BrowserTestBase {
 
   /**
    * Modules to enable.
@@ -54,12 +56,12 @@ class ResponsiveMenuHooks extends BrowserTestBase {
   /**
    * Tests that hook_responsive_menu_off_canvas_output_alter works.
    *
-   * When using starterkit_theme as the theme the hook should trigger and
-   * disable the module output in page_bottom.
+   * When using bartik as the theme the hook should trigger and disable the
+   * module output in page_bottom.
    */
   public function testWarningWithNoBreakpoints() {
-    \Drupal::service('theme_installer')->install(['starterkit_theme']);
-    \Drupal::configFactory()->getEditable('system.theme')->set('default', 'starterkit_theme')->save();
+    \Drupal::service('theme_installer')->install(['claro']);
+    \Drupal::configFactory()->getEditable('system.theme')->set('default', 'claro')->save();
     $this->drupalGet('/node/1');
     $this->assertSession()->elementNotExists('css', '#off-canvas-wrapper');
   }

@@ -2,9 +2,9 @@ name: 'Responsive menu test theme (no breakpoints)'
 type: theme
 description: 'Test theme for responsive_menu module.'
 base theme: stable9
-core_version_requirement: ^9.3 || ^10 || ^11
+core_version_requirement: ^9 || ^10 || ^11
 
-# Information added by Drupal.org packaging script on 2025-02-04
-version: '4.4.5'
+# Information added by Drupal.org packaging script on 2026-11-23
+version: '5.0.0'
 project: 'responsive_menu'
-datestamp: 1738680273
+datestamp: 1795451071

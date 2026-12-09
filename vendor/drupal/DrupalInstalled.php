@@ -16,6 +16,6 @@ class DrupalInstalled {
   /**
    * A hash of all the installed packages and their versions.
    */
-  public const string VERSIONS_HASH = '940f00226bfc9808';
+  public const string VERSIONS_HASH = '801b2b187212d336';
 
 }

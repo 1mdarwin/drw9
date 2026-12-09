@@ -3,6 +3,7 @@
 namespace Drupal\Tests\responsive_menu\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Class SettingsPageTest.
@@ -11,6 +12,7 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @group responsive_menu
  */
+#[RunTestsInSeparateProcesses]
 class ResponsiveMenuAdminTest extends BrowserTestBase {
 
   /**
@@ -20,7 +22,7 @@ class ResponsiveMenuAdminTest extends BrowserTestBase {
    */
   protected static $modules = [
     'system',
-    'responsive_menu_test'
+    'responsive_menu_test',
   ];
 
   /**
@@ -52,20 +54,6 @@ class ResponsiveMenuAdminTest extends BrowserTestBase {
     parent::setUp();
     $account = $this->drupalCreateUser(static::$userPermissions);
     $this->drupalLogin($account);
-  }
-
-  /**
-   * Tries to match the polyfills library.
-   *
-   * @return bool
-   *   Whether the library was found in the HTML.
-   */
-  protected function getPolyfillsScript() {
-    $html = $this->getSession()->getPage()->getHtml();
-    if (preg_match('@<script src="/libraries/mmenu/dist/mmenu\.polyfills\.js.+?"></script>@', $html, $matches)) {
-      return TRUE;
-    }
-    return FALSE;
   }
 
   /**
@@ -108,20 +96,6 @@ class ResponsiveMenuAdminTest extends BrowserTestBase {
     \Drupal::configFactory()->getEditable('system.theme')->set('default', 'responsive_menu_theme_test_nobp')->save();
     $this->drupalGet('/admin/config/user-interface/responsive-menu');
     $this->assertSession()->pageTextNotContains('Warning: htmlspecialchars() expects parameter 1 to be string, object given');
-  }
-
-  /**
-   * Tests that #3143984 is fixed.
-   *
-   * There should be a new checkbox to enable IE11 support and if enabled
-   * should add the mmenu.polyfills.js file.
-   */
-  public function testPolyfillsInclusion() {
-    $this->drupalGet('/admin/config/user-interface/responsive-menu');
-    $this->getSession()->getPage()->checkField('use_polyfills');
-    $this->getSession()->getPage()->pressButton('Save configuration');
-    $this->drupalGet('/node/1');
-    $this->assertTrue($this->getPolyfillsScript());
   }
 
 }

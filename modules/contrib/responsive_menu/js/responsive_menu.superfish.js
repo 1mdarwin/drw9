@@ -1,4 +1,4 @@
-(function ($, once) {
+(function ($) {
 
   'use strict';
 
@@ -14,6 +14,7 @@
     attach: function (context, settings) {
 
       $(once('responsive-menu-optional', 'body', context)).each(function () {
+
         // Apply the superfish library to the menu.
         if ($.fn.superfish && drupalSettings.responsive_menu.superfish.active) {
           // Get the superfish settings.
@@ -32,4 +33,4 @@
     }
   };
 
-})(jQuery, once);
+})(jQuery);

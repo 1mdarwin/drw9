@@ -3780,27 +3780,27 @@
         },
         {
             "name": "drupal/responsive_menu",
-            "version": "4.4.5",
-            "version_normalized": "4.4.5.0",
+            "version": "5.0.0",
+            "version_normalized": "5.0.0.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/responsive_menu.git",
-                "reference": "4.4.5"
+                "reference": "5.0.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/responsive_menu-4.4.5.zip",
-                "reference": "4.4.5",
-                "shasum": "bc044c41699f3bc77aa42f2320fdfd89c1858d94"
+                "url": "https://ftp.drupal.org/files/projects/responsive_menu-5.0.0.zip",
+                "reference": "5.0.0",
+                "shasum": "375822fff45227b3381d3d0584be78795bcb616a"
             },
             "require": {
-                "drupal/core": "^9.3 || ^10 || ^11"
+                "drupal/core": "^9 || ^10 || ^11"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "4.4.5",
-                    "datestamp": "1738683413",
+                    "version": "5.0.0",
+                    "datestamp": "1795451669",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -3825,6 +3825,10 @@
             ],
             "description": "Provides a javascript based off-canvas responsive menu with depth. At wider browser widths it provides a horizontal menu capable of drop downs and flyouts",
             "homepage": "https://drupal.org/project/responsive_menu",
+            "keywords": [
+                "Minimally maintained",
+                "Site structure"
+            ],
             "support": {
                 "source": "https://cgit.drupalcode.org/responsive_menu",
                 "issues": "https://drupal.org/project/issues/responsive_menu"

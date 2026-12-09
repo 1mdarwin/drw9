@@ -2,11 +2,13 @@
 
 namespace Drupal\responsive_menu\Plugin\Block;
 
+use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Menu\MenuActiveTrailInterface;
 use Drupal\Core\Menu\MenuLinkTreeInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
@@ -19,6 +21,10 @@ use Drupal\Core\Extension\ModuleHandlerInterface;
  *   admin_label = @Translation("Horizontal menu")
  * )
  */
+#[Block(
+  id: 'responsive_menu_horizontal_menu',
+  admin_label: new TranslatableMarkup('Horizontal menu'),
+)]
 class HorizontalMenu extends BlockBase implements ContainerFactoryPluginInterface {
 
   /**
