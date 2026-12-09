@@ -1,8 +1,25 @@
+# Service definitions for the Admin Toolbar Tools module.
+
 services:
+  _defaults:
+    # Use autoconfiguration to automatically apply common tags.
+    autoconfigure: true
+    # Use autowiring to automatically inject dependencies.
+    autowire: true
+  # Expose the 'AdminToolbarToolsHelper' class as a service.
   admin_toolbar_tools.helper:
     class: Drupal\admin_toolbar_tools\AdminToolbarToolsHelper
+  admin_toolbar_tools.menu_link_rebuild_manager:
+    class: Drupal\admin_toolbar_tools\MenuLinkRebuildManager
+    tags:
+      # Not added by autoconfiguration for classes implementing
+      # 'DestructableInterface': required to call 'destruct()' at the end of the
+      # request, for example when no response is sent (CLI).
+      - { name: needs_destruction }
+  # Hook implementations, defined as a service for the Drupal versions which do
+  # not discover the hook classes (before 11.1), see the '.module' file.
+  Drupal\admin_toolbar_tools\Hook\AdminToolbarToolsHooks:
     arguments:
-      - '@entity_type.manager'
-      - '@plugin.manager.menu.local_task'
-      - '@current_route_match'
-      - '@config.factory'
+      $helper: '@admin_toolbar_tools.helper'
+      # The rebuild manager is only instantiated if it is called, see the class.
+      $menuLinkRebuildManager: !service_closure '@admin_toolbar_tools.menu_link_rebuild_manager'

@@ -3,7 +3,7 @@
  * Admin Toolbar default hover behavior for the display of the menu.
  */
 
-((once) => {
+((Drupal, once) => {
   /**
    * Implements the Admin Toolbar default hover behavior.
    *
@@ -50,4 +50,4 @@
       });
     },
   };
-})(once);
+})(Drupal, once);

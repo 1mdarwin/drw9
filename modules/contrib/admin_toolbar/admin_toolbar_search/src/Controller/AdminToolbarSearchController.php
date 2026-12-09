@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\admin_toolbar_search\Controller;
 
+use Drupal\admin_toolbar_search\SearchLinks;
 use Drupal\Core\Controller\ControllerBase;
-use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drupal\Core\DependencyInjection\AutowireTrait;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
@@ -15,6 +17,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
  */
 class AdminToolbarSearchController extends ControllerBase {
 
+  use AutowireTrait;
+
   /**
    * The search links service.
    *
@@ -23,12 +27,16 @@ class AdminToolbarSearchController extends ControllerBase {
   protected $links;
 
   /**
-   * {@inheritdoc}
+   * Constructs an AdminToolbarSearchController object.
+   *
+   * @param \Drupal\admin_toolbar_search\SearchLinks $links
+   *   The search links service.
    */
-  public static function create(ContainerInterface $container) {
-    $instance = parent::create($container);
-    $instance->links = $container->get('admin_toolbar_search.search_links');
-    return $instance;
+  public function __construct(
+    #[Autowire(service: 'admin_toolbar_search.search_links')]
+    SearchLinks $links,
+  ) {
+    $this->links = $links;
   }
 
   /**

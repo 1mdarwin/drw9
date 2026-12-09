@@ -1,6 +1,15 @@
+# Default configuration for the Admin Toolbar module.
+
+# The toggle toolbar keyboard shortcut (Alt + p) is disabled by default.
 enable_toggle_shortcut: false
+
+# The maximum depth of displayed nested menu items is set to 4 by default.
 menu_depth: 4
+
+# The toolbar sticky behavior is set to 'enabled' by default.
 sticky_behavior: 'enabled'
+
+# The hoverIntent behavior is enabled by default with a timeout of 500 ms.
 hoverintent_behavior:
   enabled: true
   timeout: 500

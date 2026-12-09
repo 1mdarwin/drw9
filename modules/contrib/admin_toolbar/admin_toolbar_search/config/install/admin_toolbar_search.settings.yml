@@ -5,3 +5,6 @@ display_menu_item: false
 
 # Search field keyboard shortcut is enabled by default (Alt + a).
 enable_keyboard_shortcut: true
+
+# Search results open in the current tab by default.
+open_results_in_new_tab: false

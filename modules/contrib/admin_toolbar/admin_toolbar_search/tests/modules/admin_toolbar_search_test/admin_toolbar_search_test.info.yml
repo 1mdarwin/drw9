@@ -1,0 +1,13 @@
+# Info file for a test-only module used to test Admin Toolbar Search.
+name: 'Admin Toolbar Search Test'
+type: module
+description: 'Provides a module with an accessible configuration link, for testing Admin Toolbar Search.'
+package: Testing
+# Link to the module's configuration form, used by Admin Toolbar Search to
+# build an additional search link/suggestion for this module.
+configure: admin_toolbar_search_test.settings
+
+# Information added by Drupal.org packaging script on 2026-12-08
+version: '3.8.0'
+project: 'admin_toolbar'
+datestamp: 1796768860

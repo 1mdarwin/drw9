@@ -6,27 +6,21 @@ namespace Drupal\admin_toolbar_search\Form;
 
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Form\RedundantEditableConfigNamesTrait;
 
 /**
  * Configure Admin Toolbar Search settings for this site.
  */
 class AdminToolbarSearchSettingsForm extends ConfigFormBase {
 
+  // The editable config names are deduced from the '#config_target' keys.
+  use RedundantEditableConfigNamesTrait;
+
   /**
    * {@inheritdoc}
    */
   public function getFormId() {
     return 'admin_toolbar_search_admin_toolbar_search_settings';
-  }
-
-  /**
-   * {@inheritdoc}
-   *
-   * @return array<string>
-   *   An array of configuration names that this form is responsible for.
-   */
-  protected function getEditableConfigNames() {
-    return ['admin_toolbar_search.settings'];
   }
 
   /**
@@ -39,45 +33,32 @@ class AdminToolbarSearchSettingsForm extends ConfigFormBase {
    *
    * @return array<string, mixed>
    *   The form array with the form elements.
+   *
+   * @see admin_toolbar_search/config/schema/admin_toolbar_search.schema.yml
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
-    // Get the Admin Toolbar Search settings configuration.
-    $admin_toolbar_search_settings = $this->config('admin_toolbar_search.settings');
-
     // Checkbox field to control the display of the search input as a menu item.
     $form['display_menu_item'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Display the search input as a menu item.'),
       '#description' => $this->t("If set, instead of displaying a text input field, it displays a menu item in the toolbar so the user has to click on it to toggle the search input."),
-      '#default_value' => $admin_toolbar_search_settings->get('display_menu_item'),
+      '#config_target' => 'admin_toolbar_search.settings:display_menu_item',
     ];
     // Checkbox field to enable/disable the keyboard shortcut.
     $form['enable_keyboard_shortcut'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Enable keyboard shortcut (Alt + a)'),
       '#description' => $this->t('If set, the search input will be focused when the user presses the keys: "Alt + a".<br>Disable this setting if it conflicts with any existing keyboard configuration.'),
-      '#default_value' => $admin_toolbar_search_settings->get('enable_keyboard_shortcut'),
+      '#config_target' => 'admin_toolbar_search.settings:enable_keyboard_shortcut',
+    ];
+    // Checkbox field to open the selected search results in a new tab.
+    $form['open_results_in_new_tab'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Open search results in a new tab'),
+      '#description' => $this->t('If set, selecting a search result opens the link in a new tab.<br>Regardless of this setting, selecting a result while holding the Ctrl or Cmd key opens it in a new tab, and with the Shift key, in a new window (depending on the browser).<br>Note: Links opening in a new tab can be disorienting for some users, such as screen reader users.'),
+      '#config_target' => 'admin_toolbar_search.settings:open_results_in_new_tab',
     ];
     return parent::buildForm($form, $form_state);
-  }
-
-  /**
-   * {@inheritdoc}
-   *
-   * @param array<mixed> $form
-   *   The form array.
-   * @param \Drupal\Core\Form\FormStateInterface $form_state
-   *   The form state.
-   *
-   * @return void
-   *   Nothing to return.
-   */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
-    $this->config('admin_toolbar_search.settings')
-      ->set('display_menu_item', $form_state->getValue('display_menu_item'))
-      ->set('enable_keyboard_shortcut', $form_state->getValue('enable_keyboard_shortcut'))
-      ->save();
-    parent::submitForm($form, $form_state);
   }
 
 }

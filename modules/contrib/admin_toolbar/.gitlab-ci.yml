@@ -18,6 +18,9 @@ include:
       - '/includes/include.drupalci.variables.yml'
       - '/includes/include.drupalci.workflows.yml'
 
+  # GitLab Advanced SAST template for Drupal projects.
+  - template: Security/SAST.gitlab-ci.yml
+
 ################
 # Pipeline configuration variables are defined with default values and descriptions in the file
 # https://git.drupalcode.org/project/gitlab_templates/-/blob/main/includes/include.drupalci.variables.yml
@@ -42,11 +45,27 @@ variables:
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
   OPT_IN_TEST_NEXT_MAJOR: 1
+  # OPT_IN_TEST_DRUPAL_CMS: 1
   OPT_IN_TEST_MAX_PHP: 1
   # Speed up the execution of the Tests.
   _PHPUNIT_CONCURRENT: 1
+
+  # Enable secret detection job.
+  RUN_JOB_SECRET_DETECTION: 1
+  # Enable upgrade status job (compatibility with next major).
+  RUN_JOB_UPGRADE_STATUS: 1
+
   # # Convenient for debugging: Enable in issue forks for testing.
   # _SHOW_ENVIRONMENT_VARIABLES: 1
+
+# #
+# # Composer audit: scan composer.lock for known security advisories.
+# #
+# composer-audit:
+#   stage: validate
+#   script:
+#     - composer audit --locked --no-dev
+#   allow_failure: false
 
 #
 # Composer overrides and configuration.
@@ -54,22 +73,35 @@ variables:
 #
 composer:
   after_script:
-    - composer require drupal/project_browser
+    - composer require drupal/automatic_updates drupal/project_browser
 composer (max PHP version):
   after_script:
-    - composer require drupal/project_browser
+    - composer require drupal/automatic_updates drupal/project_browser
 composer (previous minor):
   after_script:
-    - composer require drupal/project_browser
+    - composer require drupal/automatic_updates drupal/project_browser
 composer (next minor):
   after_script:
-    - composer require drupal/project_browser
+    # TODO: Remove '2.1.x-dev@dev' once a stable release after 2.1.5 is out; it
+    # fixes 'TestModuleInstaller' for next minor core ('getModulesToInstall()').
+    - composer require drupal/automatic_updates drupal/project_browser:2.1.x-dev@dev
 composer (previous major):
   after_script:
-    - composer require drupal/project_browser
-# composer (next major):
-#   after_script:
-#     - composer require drupal/project_browser
+    - composer require drupal/automatic_updates drupal/project_browser
+composer (next major):
+  after_script:
+    # The tests of these optional modules are skipped when composer cannot find
+    # a version compatible with the next major yet.
+    - composer require drupal/automatic_updates || true
+    - composer require drupal/project_browser || true
+    # The Toolbar module is removed from core in Drupal 12. It is not required
+    # in 'composer.json': packages.drupal.org already adds 'drupal/toolbar' to
+    # the releases from the 'drupal:toolbar' dependency of the info file, and a
+    # root requirement cannot be resolved on the cores which do not replace
+    # 'drupal/toolbar' (before 10.6.15, 11.3.20 and 11.4.5).
+    - composer require drupal/toolbar
+    # The Contact module is removed from core in Drupal 12.
+    - composer require drupal/contact || true
 
 # #
 # # CSPELL overrides and configuration.
@@ -99,6 +131,17 @@ phpcs:
 #   # Require phpstan to pass.
 #   allow_failure: false
 
+#
+# Run before script to remove attributes if version is D10.
+#
+phpstan (previous major):
+  before_script:
+    - if [[ "$DRUPAL_CORE" =~ ^[~^]?10[.] ]]; then
+    -   echo "Removing PHP attributes for Drupal $DRUPAL_CORE"
+    -   find $DRUPAL_PROJECT_FOLDER/tests/src $DRUPAL_PROJECT_FOLDER/admin_toolbar_search/tests/src $DRUPAL_PROJECT_FOLDER/admin_toolbar_tools/tests/src -name '*.php' -exec sed -i -E '/^[[:space:]]*#\[(IgnoreDeprecations|DataProvider|CoversClass|Group|RunTestsInSeparateProcesses)/d' {} +
+    -   sed -i -E '/^[[:space:]]*#\[(Hook|LegacyHook)/d' $DRUPAL_PROJECT_FOLDER/*.module $DRUPAL_PROJECT_FOLDER/admin_toolbar_search/*.module $DRUPAL_PROJECT_FOLDER/admin_toolbar_tools/*.module $DRUPAL_PROJECT_FOLDER/src/Hook/*.php $DRUPAL_PROJECT_FOLDER/admin_toolbar_search/src/Hook/*.php $DRUPAL_PROJECT_FOLDER/admin_toolbar_tools/src/Hook/*.php
+    - fi
+
 # #
 # # PHPUNIT overrides and configuration.
 # #
@@ -112,3 +155,25 @@ phpcs:
 stylelint:
   # Require stylelint to pass.
   allow_failure: false
+
+################
+# Gitlab security: Use GitLab Advanced SAST for comprehensive PHP/JS scanning.
+################
+
+#
+# Enable GitLab Advanced SAST to scan the module's source code.
+#
+gitlab-advanced-sast:
+  variables:
+    GITLAB_ADVANCED_SAST_ENABLED: 'true'
+    # Only scan the block_class module source code.
+    SAST_EXCLUDED_PATHS: "spec, test, tmp, vendor, web"
+
+#
+# SAST overrides: Restrict scan scope to the module's source code only.
+# Exclude vendor/ and web/ directories added by the CI test environment setup
+# to $CI_PROJECT_DIR — they are not part of the module itself.
+#
+semgrep-sast:
+  variables:
+    SAST_EXCLUDED_PATHS: "spec, test, tmp, vendor, web"

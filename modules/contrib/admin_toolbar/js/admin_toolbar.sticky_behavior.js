@@ -3,7 +3,7 @@
  * Admin Toolbar sticky behavior JS functions.
  */
 
-((once) => {
+((Drupal, once) => {
   /**
    * Implements the Admin Toolbar configured 'sticky_behavior'.
    *
@@ -59,4 +59,4 @@
       );
     },
   };
-})(once);
+})(Drupal, once);

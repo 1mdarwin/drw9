@@ -12,6 +12,10 @@ admin_toolbar_search:
   dependencies:
     # Based on the JQuery autocomplete functionality used in core.
     - core/drupal.autocomplete
+    # Explicitly require core libraries in case they are not already included.
+    - core/jquery
+    - core/drupal
+    - core/once
 
 # A separate library to handle keyboard shortcuts for the search field.
 admin_toolbar_search.keyboard_shortcut:

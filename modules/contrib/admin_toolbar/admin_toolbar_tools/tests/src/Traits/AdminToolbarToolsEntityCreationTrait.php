@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\admin_toolbar_tools\Traits;
 
-use Drupal\admin_toolbar_tools\Constants\AdminToolbarToolsConstants;
+use Drupal\Tests\admin_toolbar_tools\Enum\AdminToolbarToolsCssClass;
 
 /**
  * @file
@@ -168,7 +168,7 @@ trait AdminToolbarToolsEntityCreationTrait {
         'operations' => [
           'fields',
           'form-display',
-          'display',
+          'display/default',
           'permissions',
           'delete',
         ],
@@ -237,7 +237,7 @@ trait AdminToolbarToolsEntityCreationTrait {
         'operations' => [
           'fields',
           'form-display',
-          'display',
+          'display/default',
           'permissions',
           'delete',
         ],
@@ -382,6 +382,11 @@ trait AdminToolbarToolsEntityCreationTrait {
   public function setUp(): void {
     parent::setUp();
 
+    // The 'contact' module is not available in Drupal 12 without contrib.
+    if (!\Drupal::moduleHandler()->moduleExists('contact')) {
+      unset($this->testEntityTypesExtraLinks['contact_form']);
+    }
+
     // Lower a bit the maximum number of bundles, so the tests could run a bit
     // faster, since fewer objects would have to be created (default value: 20).
     // Do not lower this value below 5 to test menu types, since there are 5
@@ -392,7 +397,7 @@ trait AdminToolbarToolsEntityCreationTrait {
       ->save();
 
     // Set the default CSS classes used for testing links in the admin toolbar.
-    $this->testAdminToolbarDefaultLinkCssClass = AdminToolbarToolsConstants::ADMIN_TOOLBAR_TOOLS_EXTRA_LINKS_TEST_CSS_CLASSES;
+    $this->testAdminToolbarDefaultLinkCssClass = AdminToolbarToolsCssClass::ExtraLinks->value;
 
     /* Create custom objects. */
 
@@ -406,6 +411,10 @@ trait AdminToolbarToolsEntityCreationTrait {
     // array $testEntityTypesExtraLinks['bundle_ids'] in 'raw' and 'chunked'.
     $this->createRandomEntityTypeBundles($max_bundle_number, $entity_bundle_ids_count);
 
+    // Flush the deferred menu link rebuild so links created above are
+    // available for subsequent HTTP requests in the test.
+    \Drupal::service('admin_toolbar_tools.menu_link_rebuild_manager')->destruct();
+
     // Remove the 'permissions' operation link for 'comment_type' and
     // 'contact_form' entity types for Drupal 10 and below, since they do not
     // have a 'Manage permissions' link in these versions.
@@ -418,11 +427,11 @@ trait AdminToolbarToolsEntityCreationTrait {
       }
     }
 
-    // Skip tests for 'block_content_type' for versions lower than Drupal 10.
-    if (version_compare(\Drupal::VERSION, '10', '<')) {
-      unset($this->testEntityTypesExtraLinks['block_content_type']);
-      $this->testEntityTypesExtraLinks['comment_type']['add_content_links']['overview_page']['position'] = 2;
-      $this->testEntityTypesExtraLinks['media_type']['add_content_links']['overview_page']['position'] = 4;
+    // The 'media_type' and 'node_type' entity types only have the 'display'
+    // operation link, instead of 'display/default', for Drupal lower than 11.4.
+    if (floatval(\Drupal::VERSION) < 11.4) {
+      $this->testEntityTypesExtraLinks['media_type']['bundle_links']['operations'][2] = 'display';
+      $this->testEntityTypesExtraLinks['node_type']['bundle_links']['operations'][2] = 'display';
     }
 
     /* Setup users for the tests. */
@@ -490,7 +499,9 @@ trait AdminToolbarToolsEntityCreationTrait {
       // Create N entity bundles with random ID strings, stored for the test.
       for ($i = 0; $i < $entity_bundle_ids_count; $i++) {
         // Store in the array a randomly generated lowercase entity bundle ID.
-        $test_entity_bundle_ids['raw'][] = strtolower($this->randomMachineName());
+        // Letters only: digits are sorted differently by 'sort()' and by the
+        // natural order ('strnatcasecmp()') used to sort the menus.
+        $test_entity_bundle_ids['raw'][] = $this->getRandomGenerator()->word(8);
         // Create an entity bundle of the provided type with a random ID string.
         $this->createEntityTypeBundle($entity_type, $test_entity_bundle_ids['raw'][$i]);
       }

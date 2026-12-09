@@ -87,3 +87,32 @@ function admin_toolbar_update_8005() {
     ->set('enable_toggle_shortcut', FALSE)
     ->save(TRUE);
 }
+
+/**
+ * Uninstall the deprecated Admin Toolbar Links Access Filter module.
+ *
+ * Its features are included in Drupal core since version 10.3, which is now the
+ * minimum supported version, so the module is only kept to be uninstalled and
+ * will be removed from the code base in a future release.
+ *
+ * @see https://www.drupal.org/project/admin_toolbar/issues/3463291
+ */
+function admin_toolbar_update_8006() {
+  /** @var \Drupal\Core\Extension\ModuleInstallerInterface $module_installer */
+  $module_installer = \Drupal::service('module_installer');
+  $module_installer->uninstall(['admin_toolbar_links_access_filter']);
+}
+
+/**
+ * Set the 'sticky_behavior' setting to 'enabled', if it does not exist yet.
+ *
+ * The configuration schema requires all the settings to be set.
+ *
+ * @see https://www.drupal.org/project/admin_toolbar/issues/3385337
+ */
+function admin_toolbar_update_8007() {
+  $config = \Drupal::configFactory()->getEditable('admin_toolbar.settings');
+  if ($config->get('sticky_behavior') === NULL) {
+    $config->set('sticky_behavior', 'enabled')->save(TRUE);
+  }
+}

@@ -1,27 +1,59 @@
+# Configuration schema for the Admin Toolbar module.
+
+# Declare the schema definition as a config object for module settings form.
 admin_toolbar.settings:
   type: config_object
   label: 'Admin Toolbar settings'
+  # Require all configuration properties to be set and valid.
+  constraints:
+    FullyValidatable: ~
   mapping:
+    # Declare a boolean configuration property (on/off checkbox).
     enable_toggle_shortcut:
       type: boolean
-      label: 'Enable toggle toolbar keyboard shortcut'
+      label: 'Hide or show the toolbar with shortcut (Alt + p)'
+      description: 'If set, the toolbar will be hidden or visible when the user presses the keys: "Alt + p".<br>Disable this setting if it conflicts with any existing keyboard configuration.'
+    # Declare an integer configuration property, displayed as a select list of
+    # integers in a range with min and max values, see module's settings form.
     menu_depth:
       type: integer
-      label: 'Depth of displayed menu'
+      # Depth of displayed menu.
+      label: 'Menu depth'
+      description: 'Maximum depth of displayed nested menu items.'
+      # Standard constraint for an integer value in a range with min and max
+      # values, see module's settings form.
+      constraints:
+        Range:
+          min: 1
+          max: 9
+          notInRangeMessage: 'Depth of displayed menu must be between 1 and 9.'
+    # Declare a string configuration property with a set of allowed values
+    # provided by an enumerator callback function.
     sticky_behavior:
       type: string
       label: 'Toolbar sticky behavior'
-      options:
-        enabled: 'Enabled'
-        disabled: 'Disabled'
-        hide_on_scroll_down: 'Disabled: Hide on scroll-down, show on scroll-up'
+      # The allowed values are provided by an enumerator callback function,
+      # returning an array of valid keys.
+      constraints:
+        Choice:
+          callback: '\Drupal\admin_toolbar\Enum\AdminToolbarStickyBehavior::all'
+    # Declare a mapping configuration property with nested properties.
     hoverintent_behavior:
       type: mapping
-      label: 'hoverIntent behavior'
+      label: 'Toolbar hoverIntent behavior'
       mapping:
+        # Declare a boolean configuration property (on/off checkbox).
         enabled:
           type: boolean
           label: 'Enable hoverIntent'
+        # Declare an integer configuration property, displayed as a select list
+        # of a range of allowed integer values, see module's settings form.
         timeout:
           type: integer
-          label: 'hoverIntent timeout'
+          label: 'hoverIntent timeout (ms)'
+          description: 'Sets the hoverIntent trigger timeout (steps of 250).<br>The higher the value, the longer the menu dropdown stays visible, after the mouse moves out (default: 500ms).'
+          # Validate an integer value based on a range of choices provided by a
+          # callback function.
+          constraints:
+            Choice:
+              callback: '\Drupal\admin_toolbar\Enum\AdminToolbarHoverIntentTimeout::all'

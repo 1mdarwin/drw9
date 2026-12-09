@@ -1,10 +1,27 @@
+# Configuration schema for the Admin Toolbar Tools module.
+
+# Declare the schema definition as a config object for module settings form.
 admin_toolbar_tools.settings:
   type: config_object
   label: 'Admin Toolbar Tools settings'
+  # Require all configuration properties to be set and valid.
+  constraints:
+    FullyValidatable: ~
   mapping:
+    # Declare an integer configuration property, displayed as a number input
+    # field with min and max values, see module's settings form.
     max_bundle_number:
       type: integer
-      label: 'Number of bundles per entity type to display'
+      label: 'Maximum number of bundle sub-menus to display'
+      description: 'Loading a large number of items can cause performance issues.'
+      # Range constraint with min and max values, see module's settings form.
+      constraints:
+        Range:
+          min: 1
+          max: 500
+          notInRangeMessage: 'Maximum number of bundle sub-menus to display must be between 1 and 500.'
+    # Declare a boolean configuration property (on/off checkbox).
     show_local_tasks:
       type: boolean
-      label: 'Show local tasks in toolbar'
+      label: 'Enable/Disable local tasks display'
+      description: 'Local tasks such as node edit and delete.'

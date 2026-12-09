@@ -1,7 +1,7 @@
 /* Admin Toolbar Toggle Shortcut CSS styles. */
 
 /* Admin Toolbar default visible state. */
-body.toolbar-horizontal {
+.toolbar-horizontal {
   /* Show toolbar: simple slide down animation with a transform property. */
   transition: all 300ms ease-in-out;
 
@@ -28,7 +28,7 @@ body.toolbar-horizontal {
   text-indent: -100vw !important;
 
   &::before {
-    background-image: url(../images/icons/collapse.svg);
+    background-image: url(../images/collapse.svg);
   }
 }
 
@@ -72,5 +72,5 @@ body.toolbar-horizontal {
 .toolbar-expand-floating-button__icon {
   width: 16px;
   height: 16px;
-  background: center / contain no-repeat url(../images/icons/expand.svg);
+  background: center / contain no-repeat url(../images/expand.svg);
 }

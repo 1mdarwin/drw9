@@ -26,30 +26,34 @@
         'admin-toolbar-search-keyboard-shortcut',
         '#toolbar-bar',
         context,
-      ).forEach(() => {
+      ).forEach((toolbarBar) => {
         // Shortcut 'Alt + a' will focus on the search form.
         document.addEventListener('keydown', (event) => {
           if (event.altKey && (event.key === 'a' || event.keyCode === 65)) {
-            // Get the search tab which should *always* be loaded.
-            const searchTab = context.getElementById(
-              'admin-toolbar-search-tab',
+            // Get the search tab, which could be missing ('null') if the
+            // toolbar item was removed, for example, with an implementation of
+            // 'hook_toolbar_alter()'.
+            const searchTab = toolbarBar.querySelector(
+              '#admin-toolbar-search-tab',
             );
-            // Get the computed style of the search tab to check if it is
-            // visible based on the toolbar width breakpoint.
-            const searchTabStyle = window.getComputedStyle(searchTab);
             // Get the search field tab which could be empty ('null') if the
             // setting 'display_menu_item' is enabled.
-            const searchFieldTab = context.getElementById(
-              'admin-toolbar-search-field-tab',
+            const searchFieldTab = toolbarBar.querySelector(
+              '.admin-toolbar-search-field-tab',
             );
 
-            // If the search field tab is loaded and the search tab is not
-            // visible, focus on the search input field directly.
-            if (searchFieldTab !== null && searchTabStyle.display === 'none') {
+            // If the search field tab is loaded and the search tab is missing
+            // or not visible, based on the toolbar width breakpoint, focus on
+            // the search input field directly.
+            if (
+              searchFieldTab !== null &&
+              (searchTab === null ||
+                window.getComputedStyle(searchTab).display === 'none')
+            ) {
               searchFieldTab
-                .querySelector('#admin-toolbar-search-field-input')
+                .querySelector('.admin-toolbar-search-field-input')
                 .focus();
-            } else {
+            } else if (searchTab !== null) {
               // If the search input field is displayed as a toolbar menu tray
               // and is not visible, toggle its display to focus its field.
               const searchTabToolbarItem =
@@ -58,6 +62,9 @@
                 searchTabToolbarItem.click();
               }
               searchTab.querySelector('#admin-toolbar-search-input').focus();
+            } else {
+              // There is nothing to focus on, so let the keystroke through.
+              return;
             }
             // Don't transmit the keystroke.
             event.preventDefault();

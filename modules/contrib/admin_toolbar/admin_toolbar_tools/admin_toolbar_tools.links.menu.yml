@@ -1,6 +1,7 @@
 admin_toolbar_tools.help:
   title: 'Front page'
-  route_name: <front>
+  # Not 'route_name: <front>', which is the active link on the front page.
+  url: 'internal:/'
   menu_name: admin
   parent: system.admin
   weight: -100

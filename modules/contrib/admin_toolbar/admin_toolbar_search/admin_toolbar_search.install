@@ -32,3 +32,13 @@ function admin_toolbar_search_update_8001() {
 function admin_toolbar_search_update_8002() {
   drupal_flush_all_caches();
 }
+
+/**
+ * Add the 'open_results_in_new_tab' setting, disabled by default.
+ */
+function admin_toolbar_search_update_8003() {
+  \Drupal::configFactory()
+    ->getEditable('admin_toolbar_search.settings')
+    ->set('open_results_in_new_tab', FALSE)
+    ->save(TRUE);
+}

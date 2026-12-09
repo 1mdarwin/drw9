@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Drupal\Tests\admin_toolbar_search\FunctionalJavascript;
 
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
-use Drupal\admin_toolbar_search\Constants\AdminToolbarSearchConstants;
+use Drupal\admin_toolbar_search\Enum\AdminToolbarSearchCssClass;
+use Drupal\admin_toolbar_search\Enum\AdminToolbarSearchHtmlId;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test the Javascript events interactions with the Admin Toolbar Search.
@@ -20,6 +24,10 @@ use Drupal\admin_toolbar_search\Constants\AdminToolbarSearchConstants;
  * @group admin_toolbar
  * @group admin_toolbar_search
  */
+#[Group('admin_toolbar')]
+#[Group('admin_toolbar_search')]
+#[IgnoreDeprecations]
+#[RunTestsInSeparateProcesses]
 class AdminToolbarSearchEventsTest extends WebDriverTestBase {
 
   /**
@@ -88,7 +96,7 @@ class AdminToolbarSearchEventsTest extends WebDriverTestBase {
    *
    * @see doTestAdminToolbarSearchEvents()
    */
-  public function testAdminToolbarSearchKeyboardShortcut() {
+  public function testAdminToolbarSearchKeyboardShortcut(): void {
     // Call the standard test routine with the default 'keyboard' event.
     $this->doTestAdminToolbarSearchEvents();
   }
@@ -105,9 +113,48 @@ class AdminToolbarSearchEventsTest extends WebDriverTestBase {
    *
    * @see doTestAdminToolbarSearchEvents()
    */
-  public function testAdminToolbarSearchClickFocus() {
+  public function testAdminToolbarSearchClickFocus(): void {
     // Call the standard test routine with the 'click' event.
     $this->doTestAdminToolbarSearchEvents('click');
+  }
+
+  /**
+   * Test the search keyboard shortcut without the search tab.
+   *
+   * Ensure the search tab can be removed from the toolbar, for example, with an
+   * implementation of 'hook_toolbar_alter()', while keeping the search input
+   * field displayed directly in the toolbar ('display_menu_item' disabled):
+   *  - The page loads without JavaScript errors.
+   *  - The search input field is focused when the keyboard shortcut 'Alt + a'
+   *    is used.
+   *
+   * @return void
+   *   Nothing to return.
+   */
+  public function testAdminToolbarSearchKeyboardShortcutNoSearchTab(): void {
+    // Display the search input field directly in the toolbar.
+    $this->config('admin_toolbar_search.settings')
+      ->set('display_menu_item', FALSE)
+      ->save();
+    // Remove the search tab from the toolbar.
+    $this->container->get('module_installer')->install(['admin_toolbar_search_test_no_search_tab']);
+
+    // Get the current test session.
+    $test_session = $this->getSession();
+    // The search field is only displayed for screens wider than '769px'.
+    $test_session->resizeWindow(1200, 800);
+    $this->drupalGet('');
+
+    $search_field_input_class = AdminToolbarSearchCssClass::SearchFieldInput->value;
+    $search_tab_id = AdminToolbarSearchHtmlId::SearchTab->value;
+    $assert_session = $this->assertSession();
+    $assert_session->elementNotExists('css', '#' . $search_tab_id);
+    $this->assertTrue($test_session->getPage()->find('css', '.' . $search_field_input_class)->isVisible());
+
+    // Trigger the keyboard shortcut 'Alt + a' and check the search input field
+    // has focus.
+    $test_session->executeScript("document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 65, altKey: true }));");
+    $this->assertTrue($test_session->evaluateScript('document.activeElement.classList.contains("' . $search_field_input_class . '");'));
   }
 
   /**
@@ -140,8 +187,8 @@ class AdminToolbarSearchEventsTest extends WebDriverTestBase {
     // Get the current page.
     $page = $test_session->getPage();
     // Get the search tray and input field elements.
-    $search_tray_element = $page->find('css', '#' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_tray']);
-    $search_input_element = $page->find('css', '#' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_input']);
+    $search_tray_element = $page->find('css', '#' . AdminToolbarSearchHtmlId::SearchTray->value);
+    $search_input_element = $page->find('css', '#' . AdminToolbarSearchHtmlId::SearchInput->value);
 
     // Check the search tray and input field are initially *not* visible.
     $this->assertFalse($search_tray_element->isVisible());
@@ -150,7 +197,7 @@ class AdminToolbarSearchEventsTest extends WebDriverTestBase {
     if ($event === 'click') {
       // Click on the search tab to open the toolbar tray and focus the input
       // field.
-      $page->find('css', '#' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_tab'] . ' .toolbar-item')->click();
+      $page->find('css', '#' . AdminToolbarSearchHtmlId::SearchTab->value . ' .toolbar-item')->click();
     }
     else {
       // Trigger the keyboard shortcut 'Alt + a' to focus the search input
@@ -163,7 +210,7 @@ class AdminToolbarSearchEventsTest extends WebDriverTestBase {
     $this->assertTrue($search_input_element->isVisible());
 
     // Check that the search input field *has* focus.
-    $search_input_has_focus = $test_session->evaluateScript('document.activeElement.getAttribute("id") === "' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_input'] . '";');
+    $search_input_has_focus = $test_session->evaluateScript('document.activeElement.getAttribute("id") === "' . AdminToolbarSearchHtmlId::SearchInput->value . '";');
     $this->assertTrue($search_input_has_focus);
   }
 

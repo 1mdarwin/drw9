@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\admin_toolbar_search\FunctionalJavascript;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Test the JS autocomplete search feature of the module.
  *
  * @group admin_toolbar
  * @group admin_toolbar_search
  */
+#[Group('admin_toolbar')]
+#[Group('admin_toolbar_search')]
+#[IgnoreDeprecations]
+#[RunTestsInSeparateProcesses]
 class AdminToolbarSearchTest extends AdminToolbarSearchTestBase {
 
   /**
@@ -22,7 +30,7 @@ class AdminToolbarSearchTest extends AdminToolbarSearchTestBase {
    * @return void
    *   Nothing to return.
    */
-  public function testAdminToolbarSearch() {
+  public function testAdminToolbarSearch(): void {
     /** @var \Drupal\FunctionalJavascriptTests\JSWebAssert $assert_session */
     $assert_session = $this->assertSession();
 
@@ -50,7 +58,7 @@ class AdminToolbarSearchTest extends AdminToolbarSearchTestBase {
         'query' => 'develop',
         'expected' => 'admin/config/development/maintenance',
         // Five results should be displayed.
-        'expected_count' => (version_compare(\Drupal::VERSION, '10', '<')) ? 4 : 5,
+        'expected_count' => 5,
       ],
       [
         'query' => 'file',

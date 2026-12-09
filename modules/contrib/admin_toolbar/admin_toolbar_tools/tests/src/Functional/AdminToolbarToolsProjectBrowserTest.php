@@ -6,6 +6,9 @@ namespace Drupal\Tests\admin_toolbar_tools\Functional;
 
 use Drupal\Tests\admin_toolbar\Traits\AdminToolbarHelperTestTrait;
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test the Admin Toolbar Tools integration with the Project Browser module.
@@ -19,6 +22,10 @@ use Drupal\Tests\BrowserTestBase;
  * @group admin_toolbar
  * @group admin_toolbar_tools
  */
+#[Group('admin_toolbar')]
+#[Group('admin_toolbar_tools')]
+#[IgnoreDeprecations]
+#[RunTestsInSeparateProcesses]
 class AdminToolbarToolsProjectBrowserTest extends BrowserTestBase {
 
   use AdminToolbarHelperTestTrait;

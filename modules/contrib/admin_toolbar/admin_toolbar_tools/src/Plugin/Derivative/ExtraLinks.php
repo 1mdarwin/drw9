@@ -66,6 +66,13 @@ class ExtraLinks extends DeriverBase implements ContainerDeriverInterface {
   protected $currentUser;
 
   /**
+   * Cache of existing route names keyed by route name.
+   *
+   * @var array<string, bool>|null
+   */
+  protected ?array $existingRoutes = NULL;
+
+  /**
    * {@inheritdoc}
    */
   final public function __construct(EntityTypeManagerInterface $entity_type_manager, ModuleHandlerInterface $module_handler, RouteProviderInterface $route_provider, ThemeHandlerInterface $theme_handler, ConfigFactoryInterface $config_factory, AccountInterface $current_user) {
@@ -94,13 +101,16 @@ class ExtraLinks extends DeriverBase implements ContainerDeriverInterface {
   /**
    * {@inheritdoc}
    *
-   * @param array<mixed> $base_plugin_definition
+   * @param array<mixed>|\Drupal\Component\Plugin\Definition\PluginDefinitionInterface $base_plugin_definition
    *   The base plugin definition.
    *
    * @return array<mixed>
    *   An array of menu links plugin definitions.
    */
   public function getDerivativeDefinitions($base_plugin_definition) {
+    // Routes can change between two builds in the same request (router
+    // rebuild), so the route names cache only lives for one build.
+    $this->existingRoutes = NULL;
     $links = [];
     $admin_toolbar_tools_settings = $this->configFactory->get('admin_toolbar_tools.settings');
     $max_bundle_number = $admin_toolbar_tools_settings->get('max_bundle_number');
@@ -484,14 +494,6 @@ class ExtraLinks extends DeriverBase implements ContainerDeriverInterface {
         ] + $base_plugin_definition;
       }
 
-      if (version_compare(\Drupal::VERSION, '10.1', '<')) {
-        // Add custom block types management under Structure.
-        $links['entity.block_content_type.collection'] = [
-          'title' => $this->t('Block types'),
-          'route_name' => 'entity.block_content_type.collection',
-          'parent' => 'block.admin_display',
-        ] + $base_plugin_definition;
-      }
     }
 
     // If module Contact is enabled.
@@ -539,6 +541,36 @@ class ExtraLinks extends DeriverBase implements ContainerDeriverInterface {
             'parent' => 'system.themes_page',
           ] + $base_plugin_definition;
         }
+      }
+    }
+
+    // Automatic Updates module: Add extra menu links for the update routes.
+    // Support for these routes is dropped for core versions above 11.2,
+    // required by versions compatible with the module.
+    if ($this->moduleHandler->moduleExists('automatic_updates')) {
+      // Modules update routes, under 'Extend'.
+      if ($this->routeExists('automatic_updates.module_update')) {
+        $links['automatic_updates.module_update'] = [
+          'title' => $this->t('Update'),
+          'route_name' => 'automatic_updates.module_update',
+          'parent' => 'system.modules_list',
+        ] + $base_plugin_definition;
+      }
+      // Themes update routes, under 'Appearance'.
+      if ($this->routeExists('automatic_updates.theme_update')) {
+        $links['automatic_updates.theme_update'] = [
+          'title' => $this->t('Update'),
+          'route_name' => 'automatic_updates.theme_update',
+          'parent' => 'system.themes_page',
+        ] + $base_plugin_definition;
+      }
+      // General update status route, under 'Reports > Available updates'.
+      if ($this->routeExists('automatic_updates.update_form')) {
+        $links['automatic_updates.update_form'] = [
+          'title' => $this->t('Update'),
+          'route_name' => 'automatic_updates.update_form',
+          'parent' => 'update.status',
+        ] + $base_plugin_definition;
       }
     }
 
@@ -629,16 +661,22 @@ class ExtraLinks extends DeriverBase implements ContainerDeriverInterface {
       $views = $this->entityTypeManager->getStorage('view')->loadByProperties(['status' => TRUE]);
       foreach ($views as $view) {
         $links['views_ui.' . $view->id()] = [
-          'title' => $view->label(),
           'route_name' => 'entity.view.edit_form',
           'route_parameters' => ['view' => $view->id()],
           'parent' => 'entity.view.collection',
+          'class' => 'Drupal\admin_toolbar_tools\Plugin\Menu\MenuLinkEntity',
+          'metadata' => [
+            'entity_type' => $view->getEntityTypeId(),
+            'entity_id' => $view->id(),
+          ],
         ] + $base_plugin_definition;
       }
+      // Add a link to the Views fields report.
       $links['views_ui.field_list'] = [
         'title' => $this->t('Used in views'),
         'route_name' => 'views_ui.reports_fields',
-        'parent' => 'entity.field_storage_config.collection',
+        // Attach the link to the 'Reports' item if 'field_ui' is disabled.
+        'parent' => $this->moduleHandler->moduleExists('field_ui') ? 'entity.field_storage_config.collection' : 'system.admin_reports',
       ] + $base_plugin_definition;
     }
 
@@ -784,7 +822,20 @@ class ExtraLinks extends DeriverBase implements ContainerDeriverInterface {
    *   Whether a route with that route name exists.
    */
   public function routeExists($route_name) {
-    return (count($this->routeProvider->getRoutesByNames([$route_name])) === 1);
+    if (!isset($this->existingRoutes)) {
+      $this->preloadRouteCache();
+    }
+    return isset($this->existingRoutes[$route_name]);
+  }
+
+  /**
+   * Preloads all routes into a local cache to avoid repeated route rebuilds.
+   */
+  protected function preloadRouteCache(): void {
+    $this->existingRoutes = [];
+    foreach ($this->routeProvider->getAllRoutes() as $name => $route) {
+      $this->existingRoutes[$name] = TRUE;
+    }
   }
 
   /**
