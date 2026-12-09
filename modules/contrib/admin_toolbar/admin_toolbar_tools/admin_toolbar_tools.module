@@ -8,100 +8,86 @@
 declare(strict_types=1);
 
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\Core\Url;
+use Drupal\admin_toolbar_tools\Hook\AdminToolbarToolsHooks;
 
 /**
  * Implements hook_toolbar().
+ *
+ * Legacy implementation for Drupal versions before 11.1.
+ *
+ * @see \Drupal\admin_toolbar_tools\Hook\AdminToolbarToolsHooks::toolbar()
  */
+#[LegacyHook]
 function admin_toolbar_tools_toolbar() {
-  $items = [];
-  $items['admin_toolbar_tools'] = [
-    '#type' => 'toolbar_item',
-    'tab' => [
-      '#type' => 'link',
-      '#attributes' => [
-        'class' => ['toolbar-icon', 'toolbar-icon-admin-toolbar-tools-help'],
-      ],
-    ],
-    '#attached' => ['library' => ['admin_toolbar_tools/toolbar.icon']],
-  ];
-
-  // Toolbar item for primary local tasks.
-  $items['admin_toolbar_local_tasks'] = \Drupal::service('admin_toolbar_tools.helper')->buildLocalTasksToolbar();
-
-  return $items;
+  return \Drupal::service(AdminToolbarToolsHooks::class)->toolbar();
 }
 
 /**
  * Implements hook_help().
+ *
+ * Legacy implementation for Drupal versions before 11.1.
+ *
+ * @see \Drupal\admin_toolbar_tools\Hook\AdminToolbarToolsHooks::help()
  */
+#[LegacyHook]
 function admin_toolbar_tools_help($route_name, RouteMatchInterface $route_match) {
-  switch ($route_name) {
-    case 'help.page.admin_toolbar_tools':
-      $output = '';
-      $output .= '<p>';
-      $output .= t('The Admin Toolbar Extra Tools module comes packaged with the <a href=":admin-toolbar">Admin Toolbar</a> module and adds functionality to it. The additional functionality is accessed through extra links on the main administration Toolbar. Some links to Admin Toolbar Extra Tools administration pages are located at the bottom of this page.</a>', [':admin-toolbar' => Url::fromRoute('help.page', ['name' => 'admin_toolbar'])->toString()]);
-      $output .= '</p>';
-      $output .= '<h3>' . t('Uses') . '</h3>';
-      $output .= '<p>' . t('To use Admin Toolbar Extra Tools just install it like any other module. There is no other configuration required.') . '</p>';
-      return $output;
-  }
+  return \Drupal::service(AdminToolbarToolsHooks::class)->help($route_name, $route_match);
 }
 
 /**
  * Implements hook_entity_insert().
+ *
+ * Legacy implementation for Drupal versions before 11.1.
+ *
+ * @see \Drupal\admin_toolbar_tools\Hook\AdminToolbarToolsHooks::entityInsert()
  */
+#[LegacyHook]
 function admin_toolbar_tools_entity_insert(EntityInterface $entity) {
-  // Skip rebuild during config sync because rebuild should
-  // always be a post-sync step.
-  if (!\Drupal::isConfigSyncing()) {
-    $entities = \Drupal::service('admin_toolbar_tools.helper')->getRebuildEntityTypes();
-    if (in_array($entity->getEntityTypeId(), $entities)) {
-      \Drupal::service('plugin.manager.menu.link')->rebuild();
-    }
-  }
+  \Drupal::service(AdminToolbarToolsHooks::class)->entityInsert($entity);
 }
 
 /**
  * Implements hook_entity_update().
+ *
+ * Legacy implementation for Drupal versions before 11.1.
+ *
+ * @see \Drupal\admin_toolbar_tools\Hook\AdminToolbarToolsHooks::entityUpdate()
  */
+#[LegacyHook]
 function admin_toolbar_tools_entity_update(EntityInterface $entity) {
-  // Skip rebuild during config sync because rebuild should
-  // always be a post-sync step.
-  if (!\Drupal::isConfigSyncing()) {
-    $entities = \Drupal::service('admin_toolbar_tools.helper')->getRebuildEntityTypes();
-    if (in_array($entity->getEntityTypeId(), $entities)) {
-      \Drupal::service('plugin.manager.menu.link')->rebuild();
-    }
-  }
+  \Drupal::service(AdminToolbarToolsHooks::class)->entityUpdate($entity);
 }
 
 /**
  * Implements hook_entity_delete().
+ *
+ * Legacy implementation for Drupal versions before 11.1.
+ *
+ * @see \Drupal\admin_toolbar_tools\Hook\AdminToolbarToolsHooks::entityDelete()
  */
+#[LegacyHook]
 function admin_toolbar_tools_entity_delete(EntityInterface $entity) {
-  // Skip rebuild during config sync because rebuild should
-  // always be a post-sync step.
-  if (!\Drupal::isConfigSyncing()) {
-    $entities = \Drupal::service('admin_toolbar_tools.helper')->getRebuildEntityTypes();
-    if (in_array($entity->getEntityTypeId(), $entities)) {
-      \Drupal::service('plugin.manager.menu.link')->rebuild();
-    }
-  }
+  \Drupal::service(AdminToolbarToolsHooks::class)->entityDelete($entity);
 }
 
 /**
  * Implements hook_form_FORM_ID_alter().
+ *
+ * Legacy implementation for Drupal versions before 11.1.
+ *
+ * @see \Drupal\admin_toolbar_tools\Hook\AdminToolbarToolsHooks::formProjectBrowserSettingsAlter()
  */
-function admin_toolbar_tools_form_project_browser_settings_alter(&$form) {
-  // Project browser settings form: Add a submit handler to rebuild menu items.
-  $form['#submit'][] = 'admin_toolbar_tools_project_browser_settings_submit';
+#[LegacyHook]
+function admin_toolbar_tools_form_project_browser_settings_alter(&$form, FormStateInterface $form_state) {
+  \Drupal::service(AdminToolbarToolsHooks::class)->formProjectBrowserSettingsAlter($form, $form_state);
 }
 
 /**
  * Project browser integration: Helper function callback to rebuild menu items.
  */
 function admin_toolbar_tools_project_browser_settings_submit(&$form) {
-  \Drupal::service('plugin.manager.menu.link')->rebuild();
+  \Drupal::service('admin_toolbar_tools.menu_link_rebuild_manager')->rebuildNow();
 }

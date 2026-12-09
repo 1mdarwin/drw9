@@ -28,7 +28,7 @@ class AdminToolbarToolsHelper {
   protected $entityTypeManager;
 
   /**
-   * The local task manger.
+   * The local task manager.
    *
    * @var \Drupal\Core\Menu\LocalTaskManagerInterface
    *   The local task manager menu.
@@ -62,7 +62,12 @@ class AdminToolbarToolsHelper {
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
    *   The configuration factory.
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager, LocalTaskManagerInterface $local_task_manager, RouteMatchInterface $route_match, ConfigFactoryInterface $config_factory) {
+  public function __construct(
+    EntityTypeManagerInterface $entity_type_manager,
+    LocalTaskManagerInterface $local_task_manager,
+    RouteMatchInterface $route_match,
+    ConfigFactoryInterface $config_factory,
+  ) {
     $this->entityTypeManager = $entity_type_manager;
     $this->localTaskManager = $local_task_manager;
     $this->routeMatch = $route_match;
@@ -131,7 +136,7 @@ class AdminToolbarToolsHelper {
           'tray' => [
             'local_tasks' => $local_task_links,
           ],
-          '#attached' => ['library' => ['admin_toolbar_tools/toolbar.icon']],
+          '#attached' => ['library' => ['admin_toolbar_tools/admin_toolbar_tools']],
         ];
       }
     }

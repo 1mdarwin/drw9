@@ -6,7 +6,9 @@ namespace Drupal\Tests\admin_toolbar_search\FunctionalJavascript;
 
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\Tests\admin_toolbar\Traits\AdminToolbarHelperTestTrait;
-use Drupal\admin_toolbar_search\Constants\AdminToolbarSearchConstants;
+use Drupal\admin_toolbar_search\Enum\AdminToolbarSearchCssClass;
+use Drupal\admin_toolbar_search\Enum\AdminToolbarSearchHtmlId;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Base class for testing the functionality of Admin Toolbar Search.
@@ -16,6 +18,8 @@ use Drupal\admin_toolbar_search\Constants\AdminToolbarSearchConstants;
  * @group admin_toolbar
  * @group admin_toolbar_search
  */
+#[Group('admin_toolbar')]
+#[Group('admin_toolbar_search')]
 abstract class AdminToolbarSearchTestBase extends WebDriverTestBase {
 
   use AdminToolbarHelperTestTrait;
@@ -82,14 +86,14 @@ abstract class AdminToolbarSearchTestBase extends WebDriverTestBase {
    * @return void
    *   Nothing to return.
    */
-  protected function waitForAdminToolbarSearchVisible() {
+  protected function waitForAdminToolbarSearchVisible(): void {
     /** @var \Drupal\FunctionalJavascriptTests\JSWebAssert $assert_session */
     $assert_session = $this->assertSession();
     // Wait for the necessary CSS and JS elements to load to test suggestions.
-    $assert_session->waitForElementVisible('css', '#' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_tab']);
-    $assert_session->waitForElementVisible('css', '#' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_toolbar_item']);
-    $assert_session->waitForElementVisible('css', '#' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_tray']);
-    $assert_session->waitForElementVisible('css', '#' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_field_input']);
+    $assert_session->waitForElementVisible('css', '#' . AdminToolbarSearchHtmlId::SearchTab->value);
+    $assert_session->waitForElementVisible('css', '#' . AdminToolbarSearchHtmlId::SearchToolbarItem->value);
+    $assert_session->waitForElementVisible('css', '#' . AdminToolbarSearchHtmlId::SearchTray->value);
+    $assert_session->waitForElementVisible('css', '.' . AdminToolbarSearchCssClass::SearchFieldInput->value);
   }
 
   /**
@@ -111,7 +115,7 @@ abstract class AdminToolbarSearchTestBase extends WebDriverTestBase {
    * @return void
    *   Nothing to return.
    */
-  protected function assertSuggestionsContain($query, $expected_url, int $expected_count = 0, bool $expected_contains = FALSE) {
+  protected function assertSuggestionsContain(string $query, string $expected_url, int $expected_count = 0, bool $expected_contains = FALSE): void {
     $this->assetSuggestionsContainHelper($query, $expected_url, TRUE, $expected_count, $expected_contains);
   }
 
@@ -128,7 +132,7 @@ abstract class AdminToolbarSearchTestBase extends WebDriverTestBase {
    * @return void
    *   Nothing to return.
    */
-  protected function assertSuggestionsNotContain($query, $expected_url) {
+  protected function assertSuggestionsNotContain(string $query, string $expected_url): void {
     // By default, the last parameter is 'FALSE' to assert not contains.
     // Note: A search query can return results which could not include the
     // expected url.
@@ -159,7 +163,7 @@ abstract class AdminToolbarSearchTestBase extends WebDriverTestBase {
    *
    * @throws \Behat\Mink\Exception\ExpectationException
    */
-  protected function assetSuggestionsContainHelper(string $query, string $expected_url, bool $assert_contains = FALSE, int $expected_count = 0, bool $expected_contains = FALSE) {
+  protected function assetSuggestionsContainHelper(string $query, string $expected_url, bool $assert_contains = FALSE, int $expected_count = 0, bool $expected_contains = FALSE): void {
     /** @var \Behat\Mink\Session $test_session */
     $test_session = $this->getSession();
 
@@ -169,9 +173,9 @@ abstract class AdminToolbarSearchTestBase extends WebDriverTestBase {
 
     // Fill in the search input field with the query and trigger a search.
     $suggestions = $page->find('css', 'ul.ui-autocomplete');
-    $page->fillField(AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_field_input'], $query);
+    $page->find('xpath', $this->getSearchFieldInputXpath())->setValue($query);
     // Add a space character by pressing the key down to trigger the search.
-    $test_session->getDriver()->keyDown('//input[@id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_field_input'] . '"]', ' ');
+    $test_session->getDriver()->keyDown($this->getSearchFieldInputXpath(), ' ');
 
     // Wait for the suggestions to be visible and continue.
     $page->waitFor(3, function () use ($suggestions) {
@@ -205,17 +209,27 @@ abstract class AdminToolbarSearchTestBase extends WebDriverTestBase {
   }
 
   /**
+   * Gets the XPath of the search field input, which only has a CSS class.
+   *
+   * @return string
+   *   The XPath expression of the search field input in the toolbar.
+   */
+  protected function getSearchFieldInputXpath(): string {
+    return '//input[contains(concat(" ", normalize-space(@class), " "), " ' . AdminToolbarSearchCssClass::SearchFieldInput->value . ' ")]';
+  }
+
+  /**
    * Search for an empty string to clear out the autocomplete suggestions.
    *
    * @return void
    *   Nothing to return.
    */
-  protected function resetSearch() {
+  protected function resetSearch(): void {
     $page = $this->getSession()->getPage();
     // Empty out the suggestions.
-    $page->fillField(AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_field_input'], '');
+    $page->find('xpath', $this->getSearchFieldInputXpath())->setValue('');
     // Add a space character by pressing the key down to trigger the search.
-    $this->getSession()->getDriver()->keyDown('//input[@id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_field_input'] . '"]', ' ');
+    $this->getSession()->getDriver()->keyDown($this->getSearchFieldInputXpath(), ' ');
     $page->waitFor(3, function ($element) {
       // If the search is empty, the list of suggestions should not be visible.
       return ($element->find('css', 'ul.ui-autocomplete')->isVisible() === FALSE);

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Drupal\Tests\admin_toolbar_tools\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test the Admin Toolbar Tools ToolbarController class.
@@ -13,6 +16,9 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @see \Drupal\admin_toolbar_tools\Controller\ToolbarController
  */
+#[Group('admin_toolbar')]
+#[IgnoreDeprecations]
+#[RunTestsInSeparateProcesses]
 class AdminToolbarToolsToolbarControllerTest extends BrowserTestBase {
 
   /**

@@ -2,14 +2,14 @@
  * @file
  * Behaviors for the admin toolbar module.
  *
- * @param {Function} once
- *   The once library used to ensure behaviors are attached only once.
- * @param {Drupal} Drupal
- *   The Drupal global used to define behaviors.
  * @param {jQuery} $
  *   The jQuery library.
+ * @param {Drupal} Drupal
+ *   The Drupal global used to define behaviors.
+ * @param {Function} once
+ *   The once library used to ensure behaviors are attached only once.
  */
-((once, Drupal, $) => {
+(($, Drupal, once) => {
   /**
    * Initialize custom logic for the Admin Toolbar.
    *
@@ -69,4 +69,4 @@
       });
     },
   };
-})(once, Drupal, jQuery);
+})(jQuery, Drupal, once);

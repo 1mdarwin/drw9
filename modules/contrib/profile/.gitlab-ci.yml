@@ -56,5 +56,8 @@ variables:
   OPT_IN_TEST_NEXT_MAJOR: 1
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_PREVIOUS_MAJOR: 1
+  # Drupal 10 and 12 are supported, so test them on every push and MR.
+  _AUTORUN_NEXT_MAJOR: 'push-and-mr'
+  _AUTORUN_PREVIOUS_MAJOR: 'push-and-mr'
   _CSPELL_IGNORE_PATHS: 'README.md, tests/fixtures/*'
   _CSPELL_WORDS: 'datasource, fullname'

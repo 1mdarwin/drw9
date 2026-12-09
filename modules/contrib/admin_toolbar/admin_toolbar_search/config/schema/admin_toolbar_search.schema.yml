@@ -4,11 +4,20 @@
 admin_toolbar_search.settings:
   type: config_object
   label: 'Admin Toolbar Search settings'
+  # Require all configuration properties to be set and valid.
+  constraints:
+    FullyValidatable: ~
   mapping:
-    # Declare two boolean configuration properties (on/off checkboxes).
+    # Declare three boolean configuration properties (on/off checkboxes).
     display_menu_item:
       type: boolean
       label: 'Display the search input as a menu item.'
+      description: 'If set, instead of displaying a text input field, it displays a menu item in the toolbar so the user has to click on it to toggle the search input.'
     enable_keyboard_shortcut:
       type: boolean
       label: 'Enable keyboard shortcut (Alt + a)'
+      description: 'If set, the search input will be focused when the user presses the keys: "Alt + a".<br>Disable this setting if it conflicts with any existing keyboard configuration.'
+    open_results_in_new_tab:
+      type: boolean
+      label: 'Open search results in a new tab'
+      description: 'If set, the search results will open in a new browser tab.'

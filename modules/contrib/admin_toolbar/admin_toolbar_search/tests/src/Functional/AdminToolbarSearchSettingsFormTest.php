@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\admin_toolbar_search\Functional;
 
-use Drupal\admin_toolbar_search\Constants\AdminToolbarSearchConstants;
+use Drupal\admin_toolbar_search\Enum\AdminToolbarSearchCssClass;
+use Drupal\admin_toolbar_search\Enum\AdminToolbarSearchHtmlId;
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test the Admin Toolbar Search settings form and module's permission.
@@ -13,6 +17,10 @@ use Drupal\Tests\BrowserTestBase;
  * @group admin_toolbar
  * @group admin_toolbar_search
  */
+#[Group('admin_toolbar')]
+#[Group('admin_toolbar_search')]
+#[IgnoreDeprecations]
+#[RunTestsInSeparateProcesses]
 class AdminToolbarSearchSettingsFormTest extends BrowserTestBase {
 
   /**
@@ -150,12 +158,14 @@ class AdminToolbarSearchSettingsFormTest extends BrowserTestBase {
     $assert->responseContains($keyboard_shortcut_js);
     // Check the settings variable to load extra links is enabled by default,
     // since Admin Toolbar Tools is enabled.
-    $assert->responseContains('"adminToolbarSearch":{"loadExtraLinks":true}');
+    // The links open in the current tab by default.
+    $assert->responseContains('"adminToolbarSearch":{"loadExtraLinks":true,"openResultsInNewTab":false}');
+    $assert->checkboxNotChecked('open_results_in_new_tab');
 
     // Check the search tab is displayed before the search field tab, with the
     // expected HTML IDs and attributes. Check the input fields have the correct
     // type, size, label, placeholder and title attributes.
-    $assert->responseMatches('/<div id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_field_tab'] . '" class="toolbar-tab">[\n\r ]*<div class="js-form-item.*- form-no-label">[\n\r ]*<label for="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_field_input'] . '" class="visually-hidden">Search<\/label>[\n\r ]*<input title="Keyboard shortcut: Alt \+ a" type="search" id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_field_input'] . '" size="30" maxlength="128" placeholder="Search for menu links \(Alt \+ a\)".*>[\n\r ]*<\/div>[\n\r ]*<div>[\n\r ]*<nav.*>[\n\r ]*<\/nav>[\n\r ]*<\/div>[\n\r ]*<\/div>[\n\r ]*<div id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_tab'] . '" class="toolbar-tab">[\n\r ]*<span class="toolbar-icon trigger toolbar-item" id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_toolbar_item'] . '".*>Search<\/span>[\n\r ]*<div id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_tray'] . '".*>[\n\r ]*<nav.*>[\n\r ]*<div class="js-form-item.*">[\n\r ]*<label for="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_input'] . '">Search<\/label>[\n\r ]*<input title="Keyboard shortcut: Alt \+ a" type="search" id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_input'] . '" size="60" maxlength="128" placeholder="Search for menu links \(Alt \+ a\)".*>[\n\r ]*<\/div>[\n\r ]*<\/nav>[\n\r ]*<\/div>[\n\r ]*<\/div>/');
+    $assert->responseMatches('/<div class="' . AdminToolbarSearchCssClass::SearchFieldTab->value . ' toolbar-tab">[\n\r ]*<div class="js-form-item.*- form-no-label">[\n\r ]*<label class="visually-hidden">Search<\/label>[\n\r ]*<input title="Keyboard shortcut: Alt \+ a" class="' . AdminToolbarSearchCssClass::SearchFieldInput->value . ' form-search" aria-label="Search" type="search" size="30" maxlength="128" placeholder="Search for menu links \(Alt \+ a\)".*>[\n\r ]*<\/div>[\n\r ]*<div>[\n\r ]*<nav.*>[\n\r ]*<\/nav>[\n\r ]*<\/div>[\n\r ]*<\/div>[\n\r ]*<div id="' . AdminToolbarSearchHtmlId::SearchTab->value . '" class="toolbar-tab">[\n\r ]*<span class="toolbar-icon trigger toolbar-item" id="' . AdminToolbarSearchHtmlId::SearchToolbarItem->value . '".*>Search<\/span>[\n\r ]*<div id="' . AdminToolbarSearchHtmlId::SearchTray->value . '".*>[\n\r ]*<nav.*>[\n\r ]*<div class="js-form-item.*">[\n\r ]*<label for="' . AdminToolbarSearchHtmlId::SearchInput->value . '">Search<\/label>[\n\r ]*<input title="Keyboard shortcut: Alt \+ a" type="search" id="' . AdminToolbarSearchHtmlId::SearchInput->value . '" size="60" maxlength="128" placeholder="Search for menu links \(Alt \+ a\)".*>[\n\r ]*<\/div>[\n\r ]*<\/nav>[\n\r ]*<\/div>[\n\r ]*<\/div>/');
 
     // Change the value of 'display_menu_item' and submit the form.
     $this->submitForm([
@@ -172,11 +182,11 @@ class AdminToolbarSearchSettingsFormTest extends BrowserTestBase {
     // Check the search menu link tab is displayed with a toolbar tray, with the
     // expected HTML IDs and attributes. Check the input field has the correct
     // type, size, label, placeholder and title attributes.
-    $assert->responseMatches('/<div id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_tab'] . '" class="toolbar-tab">[\n\r ]*<span class="toolbar-icon trigger toolbar-item" id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_toolbar_item'] . '".*>Search<\/span>[\n\r ]*<div id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_tray'] . '".*>[\n\r ]*<nav.*>[\n\r ]*<div class="js-form-item.*">[\n\r ]*<label for="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_input'] . '">Search<\/label>[\n\r ]*<input title="Keyboard shortcut: Alt \+ a" type="search" id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_input'] . '" size="60" maxlength="128" placeholder="Search for menu links \(Alt \+ a\)".*>[\n\r ]*<\/div>[\n\r ]*<\/nav>[\n\r ]*<\/div>[\n\r ]*<\/div>/');
+    $assert->responseMatches('/<div id="' . AdminToolbarSearchHtmlId::SearchTab->value . '" class="toolbar-tab">[\n\r ]*<span class="toolbar-icon trigger toolbar-item" id="' . AdminToolbarSearchHtmlId::SearchToolbarItem->value . '".*>Search<\/span>[\n\r ]*<div id="' . AdminToolbarSearchHtmlId::SearchTray->value . '".*>[\n\r ]*<nav.*>[\n\r ]*<div class="js-form-item.*">[\n\r ]*<label for="' . AdminToolbarSearchHtmlId::SearchInput->value . '">Search<\/label>[\n\r ]*<input title="Keyboard shortcut: Alt \+ a" type="search" id="' . AdminToolbarSearchHtmlId::SearchInput->value . '" size="60" maxlength="128" placeholder="Search for menu links \(Alt \+ a\)".*>[\n\r ]*<\/div>[\n\r ]*<\/nav>[\n\r ]*<\/div>[\n\r ]*<\/div>/');
 
     // Check the HTML IDs of the search tab and input field are *not* displayed.
-    $assert->responseNotContains(AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_field_tab']);
-    $assert->responseNotContains(AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_field_input']);
+    $assert->responseNotContains(AdminToolbarSearchCssClass::SearchFieldTab->value);
+    $assert->responseNotContains(AdminToolbarSearchCssClass::SearchFieldInput->value);
 
     // Change the value of 'enable_keyboard_shortcut' and submit the form.
     $this->submitForm([
@@ -195,24 +205,55 @@ class AdminToolbarSearchSettingsFormTest extends BrowserTestBase {
 
     // Check the search input field has the correct label, placeholder and title
     // attributes, when the keyboard shortcut is disabled.
-    $assert->responseMatches('/<div class="js-form-item.*">[\n\r ]*<label for="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_input'] . '">Search<\/label>[\n\r ]*<input title="Type text to search for menu links in the admin toolbar." type="search" id="' . AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS['search_input'] . '" size="60" maxlength="128" placeholder="Search for menu links".*>[\n\r ]*<\/div>/');
+    $assert->responseMatches('/<div class="js-form-item.*">[\n\r ]*<label for="' . AdminToolbarSearchHtmlId::SearchInput->value . '">Search<\/label>[\n\r ]*<input title="Type text to search for menu links in the admin toolbar." type="search" id="' . AdminToolbarSearchHtmlId::SearchInput->value . '" size="60" maxlength="128" placeholder="Search for menu links".*>[\n\r ]*<\/div>/');
     $assert->responseNotContains('Alt \+ a');
+
+    // Change the value of 'open_results_in_new_tab' and submit the form.
+    $this->submitForm([
+      'open_results_in_new_tab' => TRUE,
+    ], 'Save configuration');
+    $assert->pageTextContains('The configuration options have been saved.');
+
+    /* Test updated values: 'open_results_in_new_tab: true'. */
+
+    $assert->checkboxChecked('open_results_in_new_tab');
+    $assert->responseContains('"adminToolbarSearch":{"loadExtraLinks":true,"openResultsInNewTab":true}');
+
+    // Check the settings are saved as booleans, as expected by the schema.
+    $config = $this->container->get('config.factory')->getEditable('admin_toolbar_search.settings');
+    $this->assertTrue($config->get('display_menu_item'));
+    $this->assertFalse($config->get('enable_keyboard_shortcut'));
+    $this->assertTrue($config->get('open_results_in_new_tab'));
 
     /* Test module's primary local tasks (tabs). */
 
     // Check the three modules local tasks (tabs) are displayed as expected.
-    // @todo Revert the changes from DO-3559521 when support from D9 is dropped.
-    $local_tasks_regex = '/<div.*-primary-local-tasks.*>([\r\n].*)+<a.*>Toolbar settings<\/a>.*[\r\n].*<a.*>Search settings(.*active tab.*)?<\/a>.*[\r\n].*<a.*>Tools settings<\/a>.*[\r\n].*([\r\n].*)+<\/div>/';
+    $local_tasks_regex = '/<div.*-primary-local-tasks.*>([\r\n].*)+<a.*>Toolbar settings<\/a>.*[\r\n].*<a.*>Search settings<\/a>.*[\r\n].*<a.*>Tools settings<\/a>.*[\r\n].*([\r\n].*)+<\/div>/';
     $assert->responseMatches($local_tasks_regex);
 
     /* Test the permission: 'use admin toolbar search'. */
 
     // Test the extra links search route does not return an access denied error,
-    // but an empty array, even with the 'admin_toolbar_tools' module enabled,
-    // since the modules adding the extra links are all disabled in this test
-    // ('field_ui', 'node', 'media', 'menu_ui', etc...).
+    // but an array of module configuration links instead. This is expected even
+    // with the 'admin_toolbar_tools' module enabled, since the modules adding
+    // the extra links are all disabled in this test ('field_ui', 'node',
+    // 'menu_ui', etc...), there should only be core and admin toolbar links.
     $this->drupalGet('/admin/admin-toolbar-search');
-    $assert->responseContains('[]');
+    $links = json_decode($this->getSession()->getPage()->getContent(), TRUE);
+    $this->assertIsArray($links);
+    // The order and the core links (e.g. 'User' in D9) depend on the core
+    // version, so only check the expected links are present, with their paths.
+    $expected_links = [
+      'System' => '/admin/config/system',
+      'Admin Toolbar' => '/admin/config/user-interface/admin-toolbar',
+      'Admin Toolbar Search' => '/admin/config/user-interface/admin-toolbar-search',
+      'Admin Toolbar Extra Tools' => '/admin/config/user-interface/admin-toolbar-tools',
+    ];
+    $actual_links = array_column($links, 'value', 'labelRaw');
+    foreach ($expected_links as $label => $path) {
+      $this->assertArrayHasKey($label, $actual_links);
+      $this->assertStringEndsWith($path, $actual_links[$label]);
+    }
 
     // Logout the current session and login with a user *without* search access.
     $this->drupalLogout();
@@ -226,8 +267,11 @@ class AdminToolbarSearchSettingsFormTest extends BrowserTestBase {
 
     // Check none of the HTML IDs selectors are found on the page, which means
     // the admin toolbar search is not loaded.
-    foreach (AdminToolbarSearchConstants::ADMIN_TOOLBAR_SEARCH_HTML_IDS as $html_id) {
-      $assert->responseNotContains($html_id);
+    foreach (AdminToolbarSearchHtmlId::cases() as $html_id) {
+      $assert->responseNotContains($html_id->value);
+    }
+    foreach (AdminToolbarSearchCssClass::cases() as $css_class) {
+      $assert->responseNotContains($css_class->value);
     }
 
     // Ensure the extra links search route is not accessible without the

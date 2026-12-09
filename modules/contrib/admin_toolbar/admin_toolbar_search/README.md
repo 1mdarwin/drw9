@@ -34,6 +34,12 @@ It is possible to immediately focus (jump to) the Admin Toolbar Search input fie
 
 If the keyboard shortcut `Alt + a` (enabled by default) enters in conflict with any existing shortcut combinations, then __it is recommended to disable this setting for now__, until it could be made configurable, see [Feature request #3087173: Allow shortcut keys to be configurable][5].
 
+### Open search results in a new tab
+
+Selecting a search result while holding the Ctrl or Cmd key (with a click or the Enter key) opens the link in a new tab only, and with the Shift key, in a new window (depending on the browser).
+
+If enabled (disabled by default), all the search results open in a new tab, without holding a key. Links opening in a new tab can be disorienting for some users, such as screen reader users.
+
 
 [1]: https://www.drupal.org/project/admin_toolbar
 [2]: https://www.drupal.org/project/issues/search/admin_toolbar

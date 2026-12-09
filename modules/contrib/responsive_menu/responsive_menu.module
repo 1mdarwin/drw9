@@ -5,6 +5,7 @@
  * Contains procedural code.
  */
 
+use Drupal\Core\File\FileExists;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Link;
@@ -52,12 +53,16 @@ function responsive_menu_theme($existing, $type, $theme, $path) {
       'attributes' => [],
     ],
     'preprocess functions' => [
-      'template_preprocess',
       'contextual_preprocess',
       'template_preprocess_horizontal',
       'responsive_menu_preprocess_horizontal',
     ],
   ];
+  // Since Drupal 11.2 the default template variables are added by the theme
+  // manager and template_preprocess() is deprecated.
+  if (version_compare(\Drupal::VERSION, '11.2', '<')) {
+    array_unshift($return['responsive_menu_horizontal']['preprocess functions'], 'template_preprocess');
+  }
 
   $return['responsive_menu_page_wrapper'] = [
     'template' => 'responsive-menu-page-wrapper',
@@ -96,7 +101,7 @@ function responsive_menu_preprocess_html(&$variables) {
   $config = \Drupal::config('responsive_menu.settings');
 
   // If this is the admin theme then add the wrapper if requested.
-  if (_current_theme_is_admin()) {
+  if (_responsive_menu_current_theme_is_admin()) {
     if ($config->get('allow_admin') && $config->get('wrapper_admin')) {
       $variables['page']['#theme_wrappers'][] = 'responsive_menu_page_wrapper';
     }
@@ -116,11 +121,8 @@ function responsive_menu_preprocess_html(&$variables) {
  * Used to place the off-canvas menu and supporting libraries and configuration.
  */
 function responsive_menu_page_bottom(&$page) {
-  // Get the configuration.
-  $config = \Drupal::config('responsive_menu.settings');
-
   // A developer may not want to output the off-canvas menu's HTML into the DOM
-  // and activate the mmenu library. We allow a variable to by altered by a
+  // and activate the mmenu library. We allow a variable to be altered by a
   // custom hook. If the value is FALSE then rendering does not continue and no
   // output is added to page bottom.
   $off_canvas_output = TRUE;
@@ -129,9 +131,18 @@ function responsive_menu_page_bottom(&$page) {
   if ($off_canvas_output === FALSE) {
     return;
   }
+  $page['page_bottom']['off_canvas'] = responsive_menu_prepare_output();
+}
+
+/**
+ * Prepare the off-canvas responsive menu render array.
+ */
+function responsive_menu_prepare_output() {
+  // Get the configuration.
+  $config = \Drupal::config('responsive_menu.settings');
 
   // A site builder can allow this module to work with the admin theme.
-  if ($config->get('allow_admin') == FALSE && _current_theme_is_admin()) {
+  if ($config->get('allow_admin') == FALSE && _responsive_menu_current_theme_is_admin()) {
     return;
   }
 
@@ -144,7 +155,7 @@ function responsive_menu_page_bottom(&$page) {
   // Determine whether the breakpoint code should be used.
   if ($config->get('use_breakpoint')) {
     // Check whether the generated breakpoint css exists and if not create it.
-    if (!file_exists(_get_breakpoint_css_filepath() . RESPONSIVE_MENU_BREAKPOINT_FILENAME)) {
+    if (!file_exists(_responsive_menu_get_breakpoint_css_filepath() . RESPONSIVE_MENU_BREAKPOINT_FILENAME)) {
       $breakpoint = $config->get('horizontal_media_query');
       responsive_menu_generate_breakpoint_css($breakpoint);
     }
@@ -154,14 +165,6 @@ function responsive_menu_page_bottom(&$page) {
 
   // Add the mmenu library.
   $output['#attached']['library'][] = 'responsive_menu/responsive_menu.mmenu';
-
-  // If the polyfills are requested and the file exists then add it too.
-  // Note that in the past the final build files have not included the
-  // polyfills file (see d.o issues #3143984, #3111949) so we need to
-  // check if its actually there to avoid a 404.
-  if ($config->get('use_polyfills') && file_exists(DRUPAL_ROOT . '/libraries/mmenu/dist/mmenu.polyfills.js')) {
-    $output['#attached']['library'][] = 'responsive_menu/responsive_menu.polyfills';
-  }
 
   // Add this module's configuration javascript.
   $output['#attached']['library'][] = 'responsive_menu/responsive_menu.config';
@@ -185,6 +188,7 @@ function responsive_menu_page_bottom(&$page) {
     'use_bootstrap' => $config->get('use_bootstrap'),
     'breakpoint' => $config->get('horizontal_media_query'),
     'drag' => $config->get('drag'),
+    'pageWrapper' => $config->get('wrapper_theme'),
   ];
 
   // Allow for the menu position to be based on the language direction.
@@ -225,7 +229,7 @@ function responsive_menu_page_bottom(&$page) {
     $output['#cache']['context'][] = 'route.menu_active_trails:' . $menu_name;
   }
 
-  $page['page_bottom']['off_canvas'] = $output;
+  return $output;
 }
 
 /**
@@ -261,7 +265,7 @@ function responsive_menu_off_canvas_add_classes(array &$item) {
     }
     $uuid = Html::cleanCssIdentifier($parts[1]);
     $item['attributes']->addClass('menu-item--' . $uuid);
-    // Get the name of the menu and add it to the menu item's class list
+    // Get the name of the menu and add it to the menu item's class list.
     $link__menu_name = $link->getMenuName();
     $menu_name = Html::cleanCssIdentifier($link__menu_name);
     $item['attributes']->addClass('menu-name--' . $menu_name);
@@ -369,14 +373,14 @@ function responsive_menu_get_flyleft_attribute(MenuLinkInterface $menu_link_cont
     return FALSE;
   }
 
-  list($entity_type, $uuid) = explode(':', $plugin_id, 2);
+  [$entity_type, $uuid] = explode(':', $plugin_id, 2);
 
   if ($entity_type == 'menu_link_content') {
     $entity = \Drupal::service('entity.repository')->loadEntityByUuid($entity_type, $uuid);
 
     if ($entity) {
       $options = $entity->link->first()->options;
-      $attributes = isset($options['attributes']) ? $options['attributes'] : [];
+      $attributes = $options['attributes'] ?? [];
 
       if (isset($attributes['flyleft'])) {
         return TRUE;
@@ -431,7 +435,7 @@ function responsive_menu_library_info_build() {
   $libraries['responsive_menu.breakpoint'] = [
     'css' => [
       'theme' => [
-        _get_breakpoint_css_filepath() . RESPONSIVE_MENU_BREAKPOINT_FILENAME => [],
+        _responsive_menu_get_breakpoint_css_filepath() . RESPONSIVE_MENU_BREAKPOINT_FILENAME => [],
       ],
     ],
   ];
@@ -451,14 +455,14 @@ function responsive_menu_generate_breakpoint_css($breakpoint) {
   // Construct the css to be saved into a file. This needs to be more specific
   // than the module's css otherwise it won't take effect.
   $css = '@media ' . $breakpoint . ' { ' . $element . '.responsive-menu-block-wrapper { display: block; } .responsive-menu-toggle-wrapper.responsive-menu-toggle { display: none; } }';
-  $path = _get_breakpoint_css_filepath();
+  $path = _responsive_menu_get_breakpoint_css_filepath();
   // Ensure the directory exists, if not create it.
   if (!file_exists($path)) {
     \Drupal::service('file_system')->prepareDirectory($path, FileSystemInterface::CREATE_DIRECTORY);
   }
   $filepath = $path . RESPONSIVE_MENU_BREAKPOINT_FILENAME;
   // Save out the css file.
-  \Drupal::service('file_system')->saveData($css, $filepath, FileSystemInterface::EXISTS_REPLACE);
+  \Drupal::service('file_system')->saveData($css, $filepath, FileExists::Replace);
 }
 
 /**
@@ -472,10 +476,15 @@ function responsive_menu_preprocess_toolbar(&$variables) {
 
   // If this is the admin theme and allow_admin is disabled then don't
   // add the override to the toolbar.
-  if (!$config->get('allow_admin') && _current_theme_is_admin()) {
+  if (!$config->get('allow_admin') && _responsive_menu_current_theme_is_admin()) {
     return;
   }
-  $variables['#attached']['library'][] = 'responsive_menu/responsive_menu.toolbar';
+
+  // Only add the toolbar positioning override if not using the theme wrapper
+  // or if the toolbar_override option has been selected.
+  if (!$config->get('wrapper_theme') || $config->get('toolbar_override')) {
+    $variables['#attached']['library'][] = 'responsive_menu/responsive_menu.toolbar';
+  }
 }
 
 /**
@@ -484,7 +493,7 @@ function responsive_menu_preprocess_toolbar(&$variables) {
  * Removes the css file on cache flush.
  */
 function responsive_menu_cache_flush() {
-  $path = _get_breakpoint_css_filepath();
+  $path = _responsive_menu_get_breakpoint_css_filepath();
   // Ensure the directory exists, if not create it.
   if (file_exists($path . RESPONSIVE_MENU_BREAKPOINT_FILENAME)) {
     unlink($path . RESPONSIVE_MENU_BREAKPOINT_FILENAME);
@@ -497,7 +506,7 @@ function responsive_menu_cache_flush() {
  * @return string
  *   The path to the generated breakpoint css.
  */
-function _get_breakpoint_css_filepath() {
+function _responsive_menu_get_breakpoint_css_filepath() {
   return \Drupal::config('responsive_menu.settings')->get('breakpoint_css_filepath');
 }
 
@@ -507,7 +516,7 @@ function _get_breakpoint_css_filepath() {
  * @return bool
  *   TRUE if the current theme is the admin theme.
  */
-function _current_theme_is_admin() {
+function _responsive_menu_current_theme_is_admin() {
   $theme_info = &drupal_static(__FUNCTION__);
   if (!isset($theme_info)) {
     $theme_info['system_theme'] = \Drupal::config('system.theme');

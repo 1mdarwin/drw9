@@ -6,6 +6,9 @@ namespace Drupal\Tests\admin_toolbar_tools\Functional;
 
 use Drupal\Tests\admin_toolbar\Traits\AdminToolbarHelperTestTrait;
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test the Admin Toolbar Tools settings form.
@@ -15,6 +18,10 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @see \Drupal\admin_toolbar_tools\Form\AdminToolbarToolsSettingsForm
  */
+#[Group('admin_toolbar')]
+#[Group('admin_toolbar_tools')]
+#[IgnoreDeprecations]
+#[RunTestsInSeparateProcesses]
 class AdminToolbarToolsSettingsFormTest extends BrowserTestBase {
 
   use AdminToolbarHelperTestTrait;
@@ -118,6 +125,15 @@ class AdminToolbarToolsSettingsFormTest extends BrowserTestBase {
 
     // Test the 'Admin Toolbar Tools settings' page form submission and fields.
     $this->drupalGet('admin/config/user-interface/admin-toolbar-tools');
+
+    // Submit a value above the maximum allowed by the configuration schema,
+    // which is also used as the '#max' value of the number field.
+    $this->submitForm([
+      'max_bundle_number' => 501,
+    ], 'Save configuration');
+    $assert->pageTextContains('Maximum number of bundle sub-menus to display must be lower than or equal to 500.');
+    $assert->pageTextNotContains('The configuration options have been saved.');
+
     // Submit the form with updated values.
     $this->submitForm([
       // Set 'max_bundle_number' to a value lower than the number of
@@ -128,6 +144,11 @@ class AdminToolbarToolsSettingsFormTest extends BrowserTestBase {
     ], 'Save configuration');
     // Check the form submission was successful.
     $assert->pageTextContains('The configuration options have been saved.');
+
+    // Check the settings are saved with the types expected by the schema.
+    $config = $this->container->get('config.factory')->getEditable('admin_toolbar_tools.settings');
+    $this->assertSame(2, $config->get('max_bundle_number'));
+    $this->assertTrue($config->get('show_local_tasks'));
 
     /* Test updated values. */
 
@@ -140,7 +161,7 @@ class AdminToolbarToolsSettingsFormTest extends BrowserTestBase {
     // Use a regex to check in the response HTML code that the 'Local Tasks' tab
     // and links are displayed with the expected tags, IDs and CSS classes. This
     // also ensures the links have the expected order and the 'is-active' class.
-    $assert->responseMatches('/<div class="' . $local_tasks_toolbar_tab_css_class . ' toolbar-tab">[\r\n ]*<a .*class="toolbar-icon ' . $local_tasks_toolbar_icon_css_class . '.*" id="toolbar-item-admin-toolbar-local-tasks".*>Local Tasks<\/a>[\r\n ]*<div id="toolbar-item-admin-toolbar-local-tasks-tray".*>[\r\n ]*<nav class="toolbar-lining clearfix" role="navigation">[\r\n ]*<ul class="toolbar-menu"><li><a href=".*\/admin\/config\/user-interface\/admin-toolbar">Toolbar settings<\/a><\/li><li><a href=".*\/admin\/config\/user-interface\/admin-toolbar-tools" class="is-active">Tools settings<\/a><\/li><\/ul><\/nav>[\r\n ]*<\/div>/');
+    $assert->responseMatches('/<div class="' . $local_tasks_toolbar_tab_css_class . ' toolbar-tab">[\r\n ]*<a .*class="toolbar-icon ' . $local_tasks_toolbar_icon_css_class . '.*" id="toolbar-item-admin-toolbar-local-tasks".*>Local Tasks<\/a>[\r\n ]*<div id="toolbar-item-admin-toolbar-local-tasks-tray".*>[\r\n ]*<nav class="toolbar-lining clearfix".*>[\r\n ]*<ul class="toolbar-menu"><li><a href=".*\/admin\/config\/user-interface\/admin-toolbar">Toolbar settings<\/a><\/li><li><a href=".*\/admin\/config\/user-interface\/admin-toolbar-tools" class="is-active">Tools settings<\/a><\/li><\/ul><\/nav>[\r\n ]*<\/div>/');
 
   }
 

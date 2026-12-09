@@ -2,11 +2,12 @@
 
 namespace Drupal\responsive_menu\Form;
 
+use Drupal\Core\Config\TypedConfigManagerInterface;
+use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\Core\Form\ConfigFormBase;
-use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Url;
@@ -31,6 +32,13 @@ class SettingsForm extends ConfigFormBase {
   protected $entityTypeManager;
 
   /**
+   * The renderer.
+   *
+   * @var \Drupal\Core\Render\RendererInterface
+   */
+  protected $renderer;
+
+  /**
    * Stored configuration for the module.
    *
    * @var \Drupal\Core\Config\ImmutableConfig
@@ -45,17 +53,19 @@ class SettingsForm extends ConfigFormBase {
     return new static(
       $container->get('config.factory'),
       $container->get('config.typed'),
-      $container->get('entity_type.manager')
+      $container->get('entity_type.manager'),
+      $container->get('renderer')
     );
   }
 
   /**
    * {@inheritDoc}
    */
-  public function __construct(ConfigFactoryInterface $config_factory, TypedConfigManagerInterface $typed_config_manager, EntityTypeManagerInterface $entity_type_manager) {
-    parent::__construct($config_factory, $typed_config_manager);
+  public function __construct(ConfigFactoryInterface $config_factory, TypedConfigManagerInterface $typedConfigManager, EntityTypeManagerInterface $entity_type_manager, RendererInterface $renderer) {
+    parent::__construct($config_factory, $typedConfigManager);
     $this->configFactory = $config_factory;
     $this->entityTypeManager = $entity_type_manager;
+    $this->renderer = $renderer;
     $this->config = $config_factory->get('responsive_menu.settings');
   }
 
@@ -189,11 +199,11 @@ class SettingsForm extends ConfigFormBase {
       '#description' => $this->t("Some themes don't have a wrapping div around all their regions (Bootstrap theme for example) and mmenu requires this div to render properly. Checking this option will add the wrapping div using a preprocess hook. Alternatively you can do this manually in your theme."),
       '#default_value' => $this->config->get('wrapper_theme'),
     ];
-    $form['responsive_menu']['theme_compatibility']['use_polyfills'] = [
+    $form['responsive_menu']['theme_compatibility']['toolbar_override'] = [
       '#type' => 'checkbox',
-      '#title' => $this->t('Include IE11 polyfills'),
-      '#description' => $this->t("If your theme needs to support IE11 then you should check this to load the mmenu polyfills needed for the mmenu library to work with IE11."),
-      '#default_value' => $this->config->get('use_polyfills'),
+      '#title' => $this->t('Override the toolbar JavaScript positioning'),
+      '#description' => $this->t("This may be needed if you don't add the page wrapper div or specify your own one."),
+      '#default_value' => $this->config->get('toolbar_override'),
     ];
 
     // Left or right positioned panel.
@@ -315,7 +325,7 @@ class SettingsForm extends ConfigFormBase {
     if ($values['use_breakpoint'] && empty($values['horizontal_breakpoint'])) {
       $breakpoint_message = Link::fromTextAndUrl('breakpoint file', Url::fromUri('https://www.drupal.org/node/1803874'))->toRenderable();
       $form_state->setErrorByName('horizontal_breakpoint', $this->t("You have chosen to use a breakpoint but you have not selected one. This may happen if your @breakpoint is not properly set up.", [
-        '@breakpoint' => \Drupal::service('renderer')->render($breakpoint_message),
+        '@breakpoint' => $this->renderer->render($breakpoint_message),
       ]));
     }
   }
@@ -339,7 +349,7 @@ class SettingsForm extends ConfigFormBase {
       ->set('use_bootstrap', $values['use_bootstrap'])
       ->set('wrapper_admin', $values['wrapper_admin'])
       ->set('wrapper_theme', $values['wrapper_theme'])
-      ->set('use_polyfills', $values['use_polyfills'])
+      ->set('toolbar_override', $values['toolbar_override'])
       ->set('pagedim', $values['pagedim'])
       ->set('modify_viewport', $values['modify_viewport'])
       ->set('off_canvas_menus', $values['off_canvas_menus'])
@@ -368,7 +378,7 @@ class SettingsForm extends ConfigFormBase {
         ->save();
 
       // Generate the breakpoint css file and remove existing one.
-      $path = _get_breakpoint_css_filepath();
+      $path = _responsive_menu_get_breakpoint_css_filepath();
       // Ensure the directory exists, if not create it.
       if (file_exists($path . RESPONSIVE_MENU_BREAKPOINT_FILENAME)) {
         unlink($path . RESPONSIVE_MENU_BREAKPOINT_FILENAME);
@@ -398,7 +408,7 @@ class SettingsForm extends ConfigFormBase {
    *
    * @noinspection PhpFullyQualifiedNameUsageInspection
    */
-  protected function getMenuOptions(array $menu_names = NULL) {
+  protected function getMenuOptions(?array $menu_names = NULL) {
     $menus = $this->entityTypeManager->getStorage('menu')->loadMultiple($menu_names);
     $options = [];
     /** @var \Drupal\system\MenuInterface[] $menus */

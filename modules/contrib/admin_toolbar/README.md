@@ -1,7 +1,7 @@
 # Admin Toolbar
 
 Admin Toolbar intends to improve the default Drupal Toolbar to transform it into
-a drop-down menu, providing a fast and full access to all administration links.
+a drop-down menu, providing fast and full access to all administration links.
 
 For a full description of the module, visit the
 [project page](https://www.drupal.org/project/admin_toolbar).
@@ -15,6 +15,7 @@ Submit bug reports and feature suggestions, or track changes in the
 - Recommended modules
 - Installation
 - Configuration
+- Development
 - Maintainers
 
 ## Requirements
@@ -44,6 +45,50 @@ information, see
 ## Configuration
 
 Configure the admin toolbar tools at (/admin/config/user-interface/admin-toolbar).
+
+## Development
+
+### JavaScript libraries and globals
+
+Each JavaScript file of the module must work on its own, without relying on
+another library to load the core libraries it uses. Several scripts depend on
+`toolbar/toolbar`, which happens to load `core/jquery`, `core/drupal` and
+`core/once`, but that is an implementation detail of Core that could change in
+any release.
+
+Rules to follow when adding or changing a JavaScript file:
+
+- Declare in the `*.libraries.yml` file of the library containing the script
+  every core library that provides a global or an API used by the script:
+  - `Drupal`, `Drupal.t()`, `Drupal.url()`, `Drupal.theme`,
+    `Drupal.checkPlain()`: `core/drupal`
+  - `jQuery`, `$`: `core/jquery`
+  - `once()`: `core/once`
+  - `drupalSettings`: `core/drupalSettings`
+  - `Drupal.debounce()`: `core/drupal.debounce`
+  - `Drupal.displace()`: `core/drupal.displace`
+  - jQuery UI autocomplete: `core/drupal.autocomplete`
+- Libraries of this module that depend on another library of the module, such
+  as `admin_toolbar/toolbar.tree`, inherit its dependencies and do not need to
+  repeat them.
+- Pass the globals used by the script as arguments of the closure, in this
+  order, listing only the ones the script needs: `$`, `Drupal`, `drupalSettings`
+  and `once`:
+
+  ```js
+  (($, Drupal, once) => {
+    Drupal.behaviors.myBehavior = {
+      attach(context, settings) {
+        // ...
+      },
+    };
+  })(jQuery, Drupal, once);
+  ```
+
+- Inside a behavior, prefer the `settings` argument of `attach()` over the
+  `drupalSettings` global.
+- Keep the `@param` tags of the file-level documentation block in the same
+  order as the closure arguments.
 
 ## Maintainers
 

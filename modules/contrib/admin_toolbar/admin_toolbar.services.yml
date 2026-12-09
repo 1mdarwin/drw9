@@ -1,0 +1,9 @@
+# Service definitions for the Admin Toolbar module.
+
+services:
+  _defaults:
+    # Use autowiring to automatically inject dependencies.
+    autowire: true
+  # Hook implementations, defined as a service for the Drupal versions which do
+  # not discover the hook classes (before 11.1), see 'admin_toolbar.module'.
+  Drupal\admin_toolbar\Hook\AdminToolbarHooks: ~

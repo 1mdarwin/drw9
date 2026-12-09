@@ -1,0 +1,10 @@
+# Info file for a test-only module used to test Admin Toolbar Search.
+name: 'Admin Toolbar Search Test No Search Tab'
+type: module
+description: 'Removes the search tab from the toolbar and keeps the search field, for testing Admin Toolbar Search JavaScript without the search tab.'
+package: Testing
+
+# Information added by Drupal.org packaging script on 2026-12-08
+version: '3.8.0'
+project: 'admin_toolbar'
+datestamp: 1796768860

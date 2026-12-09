@@ -5,12 +5,16 @@ namespace Drupal\Tests\profile\Kernel;
 use Drupal\KernelTests\Core\Entity\EntityKernelTestBase;
 use Drupal\profile\ProfileTestTrait;
 use Drupal\user\Entity\Role;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests profile role access handling.
  *
  * @group profile
  */
+#[Group('profile')]
+#[RunTestsInSeparateProcesses]
 class ProfileRoleAccessTest extends EntityKernelTestBase {
 
   use ProfileTestTrait;

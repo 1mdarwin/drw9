@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\admin_toolbar\Functional;
 
+use Drupal\admin_toolbar\Enum\AdminToolbarStickyBehavior;
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test the Admin Toolbar settings form.
  *
  * @group admin_toolbar
  */
+#[Group('admin_toolbar')]
+#[IgnoreDeprecations]
+#[RunTestsInSeparateProcesses]
 class AdminToolbarSettingsFormTest extends BrowserTestBase {
 
   /**
@@ -75,6 +82,10 @@ class AdminToolbarSettingsFormTest extends BrowserTestBase {
     $this->submitForm($edit, 'Save configuration');
     $assert->pageTextContains('The configuration options have been saved.');
 
+    // Check the timeout is saved as an integer.
+    $config = $this->container->get('config.factory')->getEditable('admin_toolbar.settings');
+    $this->assertSame(750, $config->get('hoverintent_behavior.timeout'));
+
     /* Test default values to compare with the ones after the changes. */
 
     // Test 'Menu depth' for the Admin Toolbar settings form, under:
@@ -111,11 +122,19 @@ class AdminToolbarSettingsFormTest extends BrowserTestBase {
     $edit = [
       'enable_toggle_shortcut' => TRUE,
       'menu_depth' => '2',
-      'sticky_behavior' => 'disabled',
+      'sticky_behavior' => AdminToolbarStickyBehavior::Disabled->value,
       'hoverintent_behavior[enabled]' => FALSE,
     ];
     $this->submitForm($edit, 'Save configuration');
     $assert->pageTextContains('The configuration options have been saved.');
+
+    // Check the values are saved with the types expected by the schema.
+    $config = $this->container->get('config.factory')->getEditable('admin_toolbar.settings');
+    $this->assertTrue($config->get('enable_toggle_shortcut'));
+    $this->assertSame(2, $config->get('menu_depth'));
+    $this->assertSame(AdminToolbarStickyBehavior::Disabled->value, $config->get('sticky_behavior'));
+    $this->assertFalse($config->get('hoverintent_behavior.enabled'));
+    $this->assertSame(750, $config->get('hoverintent_behavior.timeout'));
 
     /* Test updated values. */
 
@@ -143,7 +162,7 @@ class AdminToolbarSettingsFormTest extends BrowserTestBase {
     // Set the sticky behavior to 'Hide on scroll down' and save the form.
     $edit = [
       'enable_toggle_shortcut' => FALSE,
-      'sticky_behavior' => 'hide_on_scroll_down',
+      'sticky_behavior' => AdminToolbarStickyBehavior::HideOnScrollDown->value,
     ];
     $this->submitForm($edit, 'Save configuration');
     $assert->pageTextContains('The configuration options have been saved.');

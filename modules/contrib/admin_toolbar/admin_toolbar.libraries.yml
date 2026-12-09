@@ -5,8 +5,13 @@ toolbar.tree:
   js:
     js/admin_toolbar.js: {}
   dependencies:
-    # Require the Core Toolbar module library for the 'ToolbarModel' class.
+    # Core Toolbar library: the hover scripts and styles of this module rely on
+    # the tray classes it sets, such as 'toolbar-tray-horizontal'.
     - toolbar/toolbar
+    # Explicitly require core libraries in case they are not already included.
+    - core/jquery
+    - core/drupal
+    - core/once
 
 toolbar.tree.hoverintent:
   js:

@@ -3,6 +3,7 @@
 namespace Drupal\Tests\responsive_menu\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Class SettingsPageTest.
@@ -11,6 +12,7 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @group responsive_menu
  */
+#[RunTestsInSeparateProcesses]
 class ResponsiveMenuTest extends BrowserTestBase {
 
   /**

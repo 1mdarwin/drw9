@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\admin_toolbar_tools\Functional;
 
-use Drupal\admin_toolbar_tools\Constants\AdminToolbarToolsConstants;
-use Drupal\Tests\admin_toolbar\Traits\AdminToolbarHelperTestTrait;
 use Drupal\Tests\BrowserTestBase;
+use Drupal\Tests\admin_toolbar\Traits\AdminToolbarHelperTestTrait;
+use Drupal\Tests\admin_toolbar_tools\Enum\AdminToolbarToolsCssClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test the Admin Toolbar Tools extra links custom links.
@@ -21,6 +24,10 @@ use Drupal\Tests\BrowserTestBase;
  * @group admin_toolbar
  * @group admin_toolbar_tools
  */
+#[Group('admin_toolbar')]
+#[Group('admin_toolbar_tools')]
+#[IgnoreDeprecations]
+#[RunTestsInSeparateProcesses]
 class AdminToolbarToolsExtraLinksCustomTest extends BrowserTestBase {
 
   use AdminToolbarHelperTestTrait;
@@ -56,7 +63,7 @@ class AdminToolbarToolsExtraLinksCustomTest extends BrowserTestBase {
     parent::setUp();
 
     // Set the default CSS class used for testing links in the admin toolbar.
-    $this->testAdminToolbarDefaultLinkCssClass = AdminToolbarToolsConstants::ADMIN_TOOLBAR_TOOLS_EXTRA_LINKS_TEST_CSS_CLASSES;
+    $this->testAdminToolbarDefaultLinkCssClass = AdminToolbarToolsCssClass::ExtraLinks->value;
 
     /* Setup users for the tests. */
 
@@ -185,7 +192,7 @@ class AdminToolbarToolsExtraLinksCustomTest extends BrowserTestBase {
         'position' => 2,
       ],
       [
-        'url' => 'admin/config/people/accounts/display',
+        'url' => (floatval(\Drupal::VERSION) < 11.4) ? 'admin/config/people/accounts/display' : 'admin/config/people/accounts/display/default',
         'text' => 'Manage display',
         'position' => 3,
       ],

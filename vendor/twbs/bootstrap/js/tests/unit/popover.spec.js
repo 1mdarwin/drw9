@@ -1,6 +1,8 @@
 import EventHandler from '../../src/dom/event-handler.js'
 import Popover from '../../src/popover.js'
-import { clearFixture, getFixture, jQueryMock } from '../helpers/fixture.js'
+import {
+  clearFixture, getFixture, jQueryMock, createEvent
+} from '../helpers/fixture.js'
 
 describe('Popover', () => {
   let fixtureEl
@@ -56,6 +58,42 @@ describe('Popover', () => {
   })
 
   describe('show', () => {
+    it('should show literal content when the data title is empty', () => {
+      fixtureEl.innerHTML = '<button data-bs-title="" data-bs-content="9.90"></button>'
+      const element = fixtureEl.querySelector('button')
+      const popover = new Popover(element, { animation: false, trigger: 'manual' })
+
+      popover.show()
+
+      expect(document.querySelector('.popover-header')).toBeNull()
+      expect(document.querySelector('.popover-body').textContent).toEqual('9.90')
+      popover.dispose()
+    })
+
+    it('should prefer explicit text options over data attributes', () => {
+      fixtureEl.innerHTML = '<button data-bs-title="9.90" data-bs-content="null"></button>'
+      const element = fixtureEl.querySelector('button')
+      const popover = new Popover(element, { title: 'Explicit title', content: 'Explicit content' })
+
+      expect(popover._config.title).toEqual('Explicit title')
+      expect(popover._config.content).toEqual('Explicit content')
+      popover.dispose()
+    })
+
+    it('should sanitize HTML from the raw content attribute', () => {
+      const element = document.createElement('button')
+      element.setAttribute('data-bs-content', '<b onclick="alert(1)">Help</b><script>alert(1)</script>')
+      element.setAttribute('data-bs-sanitize', 'false')
+      fixtureEl.append(element)
+      const popover = new Popover(element, { animation: false, html: true, trigger: 'manual' })
+
+      popover.show()
+
+      const body = document.querySelector('.popover-body')
+      expect(body.innerHTML).toEqual('<b>Help</b>')
+      popover.dispose()
+    })
+
     it('should toggle a popover after show', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = '<a href="#" title="Popover" data-bs-content="https://x.com/getbootstrap">BS X</a>'
@@ -311,6 +349,28 @@ describe('Popover', () => {
         })
 
         popover.show()
+      })
+    })
+
+    it('should keep popover open when mouse leaves after click trigger', () => {
+      return new Promise(resolve => {
+        fixtureEl.innerHTML = '<a href="#" title="Popover" data-bs-content="https://x.com/getbootstrap" data-bs-trigger="hover click">BS X</a>'
+
+        const popoverEl = fixtureEl.querySelector('a')
+        new Popover(popoverEl) // eslint-disable-line no-new
+
+        popoverEl.addEventListener('shown.bs.popover', () => {
+          popoverEl.dispatchEvent(createEvent('mouseout'))
+
+          popoverEl.addEventListener('hide.bs.popover', () => {
+            throw new Error('Popover should not hide when mouse leaves after click')
+          })
+
+          expect(document.querySelector('.popover')).not.toBeNull()
+          resolve()
+        })
+
+        popoverEl.click()
       })
     })
   })

@@ -63,7 +63,7 @@ trait AdminToolbarHelperTestTrait {
    *
    * @see \Drupal\Tests\admin_toolbar_tools\Functional\AdminToolbarToolsExtraLinksCustomTest::testAdminToolbarToolsExtraLinksCustom()
    */
-  protected function assertAdminToolbarMenuLinkExists(string $link_url = '', string $link_text = '', int $link_position = 0, string $link_css_class = '') {
+  protected function assertAdminToolbarMenuLinkExists(string $link_url = '', string $link_text = '', int $link_position = 0, string $link_css_class = ''): void {
     // Build a CSS selector with the provided conditions.
     $link_css_conditions = '';
 
@@ -111,7 +111,7 @@ trait AdminToolbarHelperTestTrait {
    *
    * @throws \Behat\Mink\Exception\ExpectationException
    */
-  protected function assertAdminToolbarMenuLinkNotExists(string $link_url) {
+  protected function assertAdminToolbarMenuLinkNotExists(string $link_url): void {
     // A simple xpath expression is enough here, since it should be less
     // restrictive, in terms of conditions.
     $this->assertSession()

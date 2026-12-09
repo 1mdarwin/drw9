@@ -10,6 +10,7 @@
  */
 function admin_toolbar_links_access_filter_requirements($phase) {
   $requirements = [];
+  $severity_enum = 'Drupal\Core\Extension\Requirement\RequirementSeverity';
 
   if ($phase == 'runtime') {
     // Display an error message on the status report page if the module is
@@ -23,7 +24,9 @@ See issues: <a href=":issue_url1">#3463291</a> and <a href=":issue_url2">#348724
           ':issue_url1' => 'https://www.drupal.org/node/3463291',
           ':issue_url2' => 'https://www.drupal.org/node/3487246',
         ]),
-        'severity' => REQUIREMENT_ERROR,
+        // 'REQUIREMENT_ERROR' is removed in Drupal 12 and the enum is added in
+        // Drupal 11.2.
+        'severity' => enum_exists($severity_enum) ? \constant($severity_enum . '::Error') : \constant('REQUIREMENT_ERROR'),
       ];
     }
   }

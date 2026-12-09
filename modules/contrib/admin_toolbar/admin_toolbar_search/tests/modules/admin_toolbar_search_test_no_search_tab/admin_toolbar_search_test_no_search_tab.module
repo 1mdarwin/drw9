@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * @file
+ * Test module removing the Admin Toolbar Search tab from the toolbar.
+ */
+
+/**
+ * Implements hook_toolbar_alter().
+ *
+ * Remove the search tab and keep the search field displayed directly in the
+ * toolbar. The JS libraries and settings are attached to the search tab, so
+ * move them to the search field to keep the autocomplete and the keyboard
+ * shortcut.
+ */
+function admin_toolbar_search_test_no_search_tab_toolbar_alter(&$items) {
+  if (isset($items['admin_toolbar_search'], $items['admin_toolbar_search_field'])) {
+    $items['admin_toolbar_search_field']['#attached'] = $items['admin_toolbar_search']['#attached'];
+    unset($items['admin_toolbar_search']);
+  }
+}

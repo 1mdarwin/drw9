@@ -4,6 +4,7 @@ namespace Drupal\Tests\profile\Functional;
 
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group profile
  */
 #[RunTestsInSeparateProcesses]
+#[Group('profile')]
 class ProfileFieldAccessTest extends ProfileTestBase {
 
   /**

@@ -1,0 +1,11 @@
+# Same pattern as the Security Review module: two links with titles differing
+# only by their case, since the interface translation matches exact strings.
+admin_toolbar_tools_test_translation.reports:
+  title: 'Test review link'
+  route_name: system.status
+  parent: system.admin_reports
+
+admin_toolbar_tools_test_translation.config:
+  title: 'Test Review link'
+  route_name: system.site_information_settings
+  parent: system.admin_config_system

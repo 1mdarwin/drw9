@@ -1,4 +1,14 @@
-toolbar.icon:
+# Libraries for the Admin Toolbar Tools module.
+
+# The main library that provides the basic styles.
+admin_toolbar_tools:
   css:
     theme:
       css/admin_toolbar_tools.css: {}
+
+# Deprecated: the previous name of the main library, kept for the themes and
+# modules still attaching it or depending on it.
+toolbar.icon:
+  deprecated: The "%library_id%" asset library is deprecated in admin_toolbar:3.7.0 and is removed from admin_toolbar:4.0.0. Use the admin_toolbar_tools/admin_toolbar_tools library instead. See https://www.drupal.org/project/admin_toolbar/issues/3641340
+  dependencies:
+    - admin_toolbar_tools/admin_toolbar_tools

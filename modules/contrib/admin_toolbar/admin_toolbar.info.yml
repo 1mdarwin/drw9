@@ -1,13 +1,18 @@
+# Admin Toolbar module info file.
 name: Admin Toolbar
 description: Provides an improved drop-down menu interface to the site Toolbar.
 package: Administration
 type: module
+# Provide support for three major Drupal core versions: 10 (from 10.3), 11 and
+# 12.
+core_version_requirement: ^10.3 || ^11 || ^12
+# Link to the module's configuration form.
 configure: admin_toolbar.settings
-core_version_requirement: ^9.5 || ^10 || ^11
+# Require the core Toolbar module.
 dependencies:
   - drupal:toolbar
 
-# Information added by Drupal.org packaging script on 2025-12-30
-version: '3.6.3'
+# Information added by Drupal.org packaging script on 2026-12-08
+version: '3.8.0'
 project: 'admin_toolbar'
-datestamp: 1767127271
+datestamp: 1796768860

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Drupal\Tests\admin_toolbar_tools\FunctionalJavascript;
 
 use Drupal\Tests\admin_toolbar_search\FunctionalJavascript\AdminToolbarSearchTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test the search integration of Admin Toolbar Tools with Admin Toolbar Search.
@@ -14,6 +17,10 @@ use Drupal\Tests\admin_toolbar_search\FunctionalJavascript\AdminToolbarSearchTes
  *
  * @see admin_toolbar_search/js/admin_toolbar_search.js
  */
+#[Group('admin_toolbar')]
+#[Group('admin_toolbar_tools')]
+#[IgnoreDeprecations]
+#[RunTestsInSeparateProcesses]
 class AdminToolbarToolsSearchTest extends AdminToolbarSearchTestBase {
 
   /**
@@ -70,7 +77,7 @@ class AdminToolbarToolsSearchTest extends AdminToolbarSearchTestBase {
    * @return void
    *   Nothing to return.
    */
-  public function testAdminToolbarToolsSearch() {
+  public function testAdminToolbarToolsSearch(): void {
     // Test the extra links AJAX request is working as expected for a simple
     // query with 'menu_ui' links. Use the 'account' menu links for testing
     // since it should always be present and the last of the default links.

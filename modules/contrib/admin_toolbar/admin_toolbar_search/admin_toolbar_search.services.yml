@@ -1,14 +1,15 @@
 # Service definitions for the Admin Toolbar Search module.
 
 services:
+  _defaults:
+    # Use autoconfiguration to automatically apply common tags.
+    autoconfigure: true
+    # Use autowiring to automatically inject dependencies.
+    autowire: true
   # Expose the 'SearchLinks' class as a service, called by the Controller used
   # as an endpoint of an AJAX request to load search links.
   admin_toolbar_search.search_links:
     class: Drupal\admin_toolbar_search\SearchLinks
-    arguments:
-      - '@entity_type.manager'
-      - '@module_handler'
-      - '@router.route_provider'
-      - '@cache_contexts_manager'
-      - '@cache.toolbar'
-      - '@config.factory'
+  # Hook implementations, defined as a service for the Drupal versions which do
+  # not discover the hook classes (before 11.1), see the '.module' file.
+  Drupal\admin_toolbar_search\Hook\AdminToolbarSearchHooks: ~

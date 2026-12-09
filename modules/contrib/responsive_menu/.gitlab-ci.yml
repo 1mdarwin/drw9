@@ -27,3 +27,15 @@ include:
 #   SKIP_ESLINT: '1'
 #   OPT_IN_TEST_NEXT_MAJOR: '1'
 #   _CURL_TEMPLATES_REF: 'main'
+
+################
+# Download the third-party libraries the module depends on into the web root.
+# This runs in the composer job so the libraries are included in its artifacts
+# and are available to the phpunit and nightwatch jobs.
+################
+.composer-base:
+  after_script:
+    - mkdir -p $CI_PROJECT_DIR/$_WEB_ROOT/libraries/mmenu $CI_PROJECT_DIR/$_WEB_ROOT/libraries/superfish
+    - curl -sSL https://github.com/FrDH/mmenu-js/archive/refs/tags/v8.5.24.tar.gz | tar xz --strip-components=1 -C $CI_PROJECT_DIR/$_WEB_ROOT/libraries/mmenu
+    - curl -sSL https://github.com/joeldbirch/superfish/archive/refs/tags/v1.7.10.tar.gz | tar xz --strip-components=1 -C $CI_PROJECT_DIR/$_WEB_ROOT/libraries/superfish
+    - ls $CI_PROJECT_DIR/$_WEB_ROOT/libraries/mmenu/dist/mmenu.js $CI_PROJECT_DIR/$_WEB_ROOT/libraries/mmenu/package.json

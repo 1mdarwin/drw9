@@ -7,6 +7,8 @@ use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\Core\Entity\EntityKernelTestBase;
 use Drupal\profile\Entity\Profile;
 use Drupal\profile\Entity\ProfileType;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests token resolution for profiles.
@@ -14,6 +16,8 @@ use Drupal\profile\Entity\ProfileType;
  * @requires module token
  * @group profile
  */
+#[Group('profile')]
+#[RunTestsInSeparateProcesses]
 class ProfileTokenTest extends EntityKernelTestBase {
 
   /**

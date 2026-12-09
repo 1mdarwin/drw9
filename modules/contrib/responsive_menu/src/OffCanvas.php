@@ -5,12 +5,7 @@ namespace Drupal\responsive_menu;
 use Drupal\Core\Security\TrustedCallbackInterface;
 
 /**
- * Provides the HorizontalMenu block.
- *
- * @Block(
- *   id = "responsive_menu_horizontal_menu",
- *   admin_label = @Translation("Horizontal menu")
- * )
+ * Provides pre-render callbacks for the off-canvas menu.
  */
 class OffCanvas implements TrustedCallbackInterface {
 

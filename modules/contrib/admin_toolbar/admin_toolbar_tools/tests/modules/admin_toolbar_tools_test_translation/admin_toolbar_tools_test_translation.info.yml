@@ -1,0 +1,10 @@
+# Info file for a test-only module used to test the translation of menu links.
+name: 'Admin Toolbar Tools Test Translation'
+type: module
+description: 'Provides static menu links, like any contributed module, for testing the translation of the admin menu links.'
+package: Testing
+
+# Information added by Drupal.org packaging script on 2026-12-08
+version: '3.8.0'
+project: 'admin_toolbar'
+datestamp: 1796768860
