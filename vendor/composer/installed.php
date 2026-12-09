@@ -3,7 +3,7 @@
         'name' => 'drupal/legacy-project',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '92f09e195bafeb6a618973f974fc6606a5d0c04d',
+        'reference' => '2d52c9247249e713f95b66ff06e93d4c253459fc',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -245,9 +245,9 @@
             'dev_requirement' => false,
         ),
         'drupal/bootstrap_barrio' => array(
-            'pretty_version' => '5.5.20',
-            'version' => '5.5.20.0',
-            'reference' => '5.5.20',
+            'pretty_version' => '5.5.22',
+            'version' => '5.5.22.0',
+            'reference' => '5.5.22',
             'type' => 'drupal-theme',
             'install_path' => __DIR__ . '/../../themes/contrib/bootstrap_barrio',
             'aliases' => array(),
@@ -571,7 +571,7 @@
         'drupal/legacy-project' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '92f09e195bafeb6a618973f974fc6606a5d0c04d',
+            'reference' => '2d52c9247249e713f95b66ff06e93d4c253459fc',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -1596,9 +1596,9 @@
             'dev_requirement' => false,
         ),
         'twbs/bootstrap' => array(
-            'pretty_version' => 'v5.3.6',
-            'version' => '5.3.6.0',
-            'reference' => 'f849680d16a9695c9a6c9c062d6cff55ddcf071e',
+            'pretty_version' => 'v5.3.9',
+            'version' => '5.3.9.0',
+            'reference' => '349bdb50b8ab6782248c1b296443087cd7222ead',
             'type' => 'library',
             'install_path' => __DIR__ . '/../twbs/bootstrap',
             'aliases' => array(),
@@ -1625,7 +1625,7 @@
         'twitter/bootstrap' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => 'v5.3.6',
+                0 => 'v5.3.9',
             ),
         ),
         'webflo/drupal-finder' => array(
