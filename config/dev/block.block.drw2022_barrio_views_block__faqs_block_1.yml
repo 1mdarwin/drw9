@@ -24,6 +24,6 @@ settings:
   label_display: visible
   provider: views
   views_label: FAQs
-  items_per_page: none
+  items_per_page: null
   exposed: {  }
 visibility: {  }

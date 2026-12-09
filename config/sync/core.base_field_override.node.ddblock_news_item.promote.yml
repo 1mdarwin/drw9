@@ -1,0 +1,22 @@
+uuid: da591b10-1a62-48d5-86ae-c3f39a1050d2
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.ddblock_news_item
+id: node.ddblock_news_item.promote
+field_name: promote
+entity_type: node
+bundle: ddblock_news_item
+label: 'Promoted to front page'
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

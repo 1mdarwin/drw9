@@ -30,10 +30,9 @@
         "drupal/bootstrap_barrio": "^5.5",
         "drupal/captcha": "^2.0",
         "drupal/config_split": "^2.0",
-        "drupal/core": "^10.6",
-        "drupal/core-composer-scaffold": "^10.2",
-        "drupal/core-project-message": "^10.2",
-        "drupal/core-recommended": "^10.6",
+        "drupal/core-composer-scaffold": "^11",
+        "drupal/core-project-message": "^11",
+        "drupal/core-recommended": "^11",
         "drupal/core-vendor-hardening": "^10.2",
         "drupal/ctools": "^4.0.4",
         "drupal/devel": "^5.0",
@@ -60,17 +59,14 @@
         "drupal/superfish": "^1.7",
         "drupal/twig-twig": "^2.0",
         "drupal/twig_tweak": "^3.4",
-        "drupal/upgrade_status": "^4.3",
         "drupal/views_bootstrap": "^5.4.0",
         "drupal/views_infinite_scroll": "^2.0.0",
         "drupal/webform": "^6.2",
-        "drupal/widget": "^1.",
         "drush/drush": "^13.8",
         "kint-php/kint": "^4.1",
         "npm-asset/blazy": "^1.8",
         "npm-asset/dropzone": "^5.7.4",
-        "oomphinc/composer-installers-extender": "^1.1 || ^2",
-        "symfony/finder": "^6.4"
+        "oomphinc/composer-installers-extender": "^1.1 || ^2"
     },
     "conflict": {
         "drupal/drupal": "*"
@@ -85,14 +81,14 @@
             "drupal/core-project-message": true,
             "drupal/core-vendor-hardening": true,
             "oomphinc/composer-installers-extender": true,
-            "cweagans/composer-patches": true
+            "cweagans/composer-patches": true,
+            "symfony/runtime": true
         }
     },
     "extra": {
         "patches":{
             "drupal/core":{
-                "big_pipe.js' checkMutation() does not check":"https://www.drupal.org/files/issues/2024-01-21/drupal-big_pipe_does_not_check_before_using_node_object-3416141.patch",
-                "Individual admin pages no longer":"https://www.drupal.org/files/issues/2024-12-28/3494938-add-report-module-and-theme-to-routes.patch"
+                "big_pipe.js' checkMutation() does not check":"https://www.drupal.org/files/issues/2024-01-21/drupal-big_pipe_does_not_check_before_using_node_object-3416141.patch"
             },
             "drupal/twig-twig":{
     		"Twig":"https://www.drupal.org/files/issues/2024-11-08/build_requires_following_elements-3413999-15849083.patch"
