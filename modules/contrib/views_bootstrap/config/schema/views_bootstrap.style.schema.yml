@@ -11,6 +11,10 @@ views.style.views_bootstrap_accordion:
     panel_title_field:
       type: string
       label: "Panel title field"
+    label_field:
+      type: string
+      label: "Accordion label field"
+      nullable: true
     flush:
       type: boolean
       label: "Flush Borders"

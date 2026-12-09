@@ -583,33 +583,62 @@ function template_preprocess_views_bootstrap_table(array &$vars): void {
     if (empty($handler->options['caption'])) {
       $vars['caption_is_from_grouping'] = TRUE;
 
-      // Apply the grouping field's configured wrapper element and classes to
-      // the caption content.
+      // Render the grouping field using its configured formatter, wrapper
+      // element, and classes.
       $view = $vars['view'];
       $grouping_level = $vars['grouping_level'] ?? 0;
       if (!empty($view->style_plugin->options['grouping'][$grouping_level]['field'])) {
         $grouping_field_id = $view->style_plugin->options['grouping'][$grouping_level]['field'];
         if (isset($view->field[$grouping_field_id])) {
           $grouping_field = $view->field[$grouping_field_id];
-          $wrapper_type = $grouping_field->elementWrapperType(TRUE, TRUE);
 
-          // If a wrapper element is configured, wrap the caption content.
-          if ($wrapper_type) {
-            $row_index = array_key_first($vars['result'] ?? []);
-            $wrapper_classes = $grouping_field->elementWrapperClasses($row_index);
-            $caption = $vars['caption'];
+          // Get the first row index to render the field.
+          $row_index = array_key_first($vars['result'] ?? []);
+          if ($row_index !== NULL) {
+            // Set the row index for field rendering.
+            $view->row_index = $row_index;
 
-            // Build the wrapped caption as a render array.
-            $vars['caption'] = [
-              '#type' => 'html_tag',
-              '#tag' => $wrapper_type,
-              'content' => $caption,
-            ];
+            // Render the field using its configured formatter and settings.
+            // This respects the field's element type, element classes, and all
+            // formatter settings.
+            $rendered_field = $grouping_field->advancedRender($vars['result'][$row_index]);
 
-            // Add wrapper classes if configured.
-            if ($wrapper_classes) {
-              $vars['caption']['#attributes']['class'] = explode(' ', $wrapper_classes);
+            // Check if the field has strip tags enabled.
+            $strip_tags = !empty($grouping_field->options['alter']['strip_tags']);
+
+            if ($strip_tags) {
+              // If strip tags is enabled, use plain text.
+              $vars['caption'] = strip_tags((string) $rendered_field);
             }
+            else {
+              // Build the full field render array including element wrapper.
+              // Note: element_type is the main container (not wrapper_element).
+              $element_type = $grouping_field->options['element_type'] ?? '';
+              $element_class = $grouping_field->options['element_class'] ?? '';
+
+              if ($element_type && $element_type !== '0') {
+                // Field has an element type configured (h2, h3, div, etc).
+                // Build render array with the element.
+                $caption_render = [
+                  '#type' => 'html_tag',
+                  '#tag' => $element_type,
+                  '#value' => $rendered_field,
+                ];
+
+                if ($element_class) {
+                  $caption_render['#attributes']['class'] = explode(' ', $element_class);
+                }
+
+                $vars['caption'] = $caption_render;
+              }
+              else {
+                // No element type, use the rendered field as-is.
+                $vars['caption'] = $rendered_field;
+              }
+            }
+
+            // Clean up.
+            unset($view->row_index);
           }
         }
       }
