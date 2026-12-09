@@ -6,7 +6,7 @@ package: SEO
 dependencies:
   - metatag:metatag
 
-# Information added by Drupal.org packaging script on 2026-11-05
-version: '2.2.6'
+# Information added by Drupal.org packaging script on 2026-12-01
+version: '2.2.8'
 project: 'metatag'
-datestamp: 1793891828
+datestamp: 1796125839
