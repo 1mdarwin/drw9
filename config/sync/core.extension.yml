@@ -73,6 +73,7 @@ module:
   twig: 0
   twig_tweak: 0
   update: 0
+  upgrade_status: 0
   user: 0
   views_infinite_scroll: 0
   views_ui: 0
@@ -82,7 +83,6 @@ module:
   webform_node: 0
   webform_templates: 0
   webform_ui: 0
-  widget: 0
   extlink: 1
   menu_link_content: 1
   pathauto: 1
