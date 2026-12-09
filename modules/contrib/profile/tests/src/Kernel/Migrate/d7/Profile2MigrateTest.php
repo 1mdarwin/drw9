@@ -5,12 +5,21 @@ namespace Drupal\Tests\profile\Kernel\Migrate\d7;
 use Drupal\profile\Entity\ProfileType;
 use Drupal\Tests\migrate_drupal\Kernel\d7\MigrateDrupal7TestBase;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
+// Migrate Drupal was removed from core in Drupal 12.
+if (!class_exists(MigrateDrupal7TestBase::class)) {
+  return;
+}
 
 /**
  * Tests migration of Profile2 types and profiles.
  *
  * @group profile
  */
+#[Group('profile')]
+#[RunTestsInSeparateProcesses]
 class Profile2MigrateTest extends MigrateDrupal7TestBase {
 
   /**

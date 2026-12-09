@@ -5,12 +5,16 @@ namespace Drupal\Tests\profile\Kernel;
 use Drupal\KernelTests\Core\Entity\EntityKernelTestBase;
 use Drupal\profile\Entity\Profile;
 use Drupal\profile\Entity\ProfileType;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests reading the computed profile fields from within a fiber.
  *
  * @group profile
  */
+#[Group('profile')]
+#[RunTestsInSeparateProcesses]
 class ProfileFiberTest extends EntityKernelTestBase {
 
   /**

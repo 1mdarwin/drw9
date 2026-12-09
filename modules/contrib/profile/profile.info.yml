@@ -1,7 +1,7 @@
 name: Profile
 type: module
 description: 'Provides configurable user profiles.'
-core_version_requirement: ^10.3 || ^11
+core_version_requirement: ^10.3 || ^11 || ^12
 configure: entity.profile_type.collection
 dependencies:
   - drupal:field
@@ -9,7 +9,7 @@ dependencies:
   - drupal:views
   - entity:entity
 
-# Information added by Drupal.org packaging script on 2026-10-20
-version: '8.x-1.16'
+# Information added by Drupal.org packaging script on 2026-11-17
+version: '8.x-1.17'
 project: 'profile'
-datestamp: 1792489592
+datestamp: 1794939173

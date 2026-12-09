@@ -5,6 +5,7 @@ namespace Drupal\Tests\profile\Functional;
 use Drupal\Core\Url;
 use Drupal\profile\Entity\Profile;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group profile
  */
 #[RunTestsInSeparateProcesses]
+#[Group('profile')]
 class UserTest extends ProfileTestBase {
 
   /**

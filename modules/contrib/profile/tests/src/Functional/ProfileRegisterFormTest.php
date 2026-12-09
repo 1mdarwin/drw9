@@ -5,7 +5,9 @@ namespace Drupal\Tests\profile\Functional;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Test\AssertMailTrait;
+use Drupal\user\Entity\Role;
 use Drupal\user\UserInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +16,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group profile
  */
 #[RunTestsInSeparateProcesses]
+#[Group('profile')]
 class ProfileRegisterFormTest extends ProfileTestBase {
 
   use AssertMailTrait;
@@ -59,7 +62,9 @@ class ProfileRegisterFormTest extends ProfileTestBase {
       ->set('register', UserInterface::REGISTER_VISITORS)
       ->set('verify_mail', 0)
       ->save();
-    user_role_grant_permissions(AccountInterface::AUTHENTICATED_ROLE, ['view own test profile']);
+    Role::load(AccountInterface::AUTHENTICATED_ROLE)
+      ->grantPermission('view own test profile')
+      ->save();
 
     $this->drupalGet('user/register');
     // Verify that the additional profile field is attached and required.

@@ -9,6 +9,7 @@ use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\Core\Entity\EntityKernelTestBase;
 use Drupal\profile\Entity\Profile;
 use Drupal\profile\Entity\ProfileType;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -17,6 +18,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group profile
  */
 #[RunTestsInSeparateProcesses]
+#[Group('profile')]
 class ProfileHooksTest extends EntityKernelTestBase {
 
   /**
@@ -106,7 +108,11 @@ class ProfileHooksTest extends EntityKernelTestBase {
       ->getFormObject('field_config', 'edit')
       ->setEntity($this->field);
     $form_state = (new FormState())->setFormObject($form_object);
-    $form = ['actions' => ['submit' => ['#submit' => []]]];
+    // Drupal 10's field_ui alter expects the field storage subform.
+    $form = [
+      'actions' => ['submit' => ['#submit' => []]],
+      'field_storage' => ['subform' => []],
+    ];
     $form_id = 'field_config_edit_form';
     $this->container->get('module_handler')->alter(['form', 'form_field_config_edit_form'], $form, $form_state, $form_id);
     $this->assertTrue($form['field']['profile']['profile_private']['#default_value']);

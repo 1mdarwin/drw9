@@ -1,0 +1,22 @@
+# Same as the Gitlab Templates default (assets/phpstan.neon), plus the migrate
+# exclusions below.
+includes:
+  - phpstan-baseline.neon
+parameters:
+  level: 0
+  fileExtensions:
+    - php
+    - module
+    - inc
+    - install
+    - theme
+    - profile
+  reportUnmatchedIgnoredErrors: false
+  # Migrate Drupal was removed from core in Drupal 12, and PHPStan can't ignore
+  # missing parent classes, so the migrate code isn't analysed on any version.
+  excludePaths:
+    - src/Plugin/migrate
+    - tests/src/Kernel/Migrate
+  ignoreErrors:
+    # new static() is a best practice in Drupal, so we cannot fix that.
+    - "#^Unsafe usage of new static#"

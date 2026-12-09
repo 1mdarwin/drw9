@@ -116,8 +116,7 @@ class ProfileListBuilder extends EntityListBuilder {
   /**
    * {@inheritdoc}
    */
-  public function getDefaultOperations(EntityInterface $entity/* , ?CacheableMetadata $cacheability = NULL */) {
-    $cacheability = func_num_args() > 1 ? func_get_arg(1) : NULL;
+  public function getDefaultOperations(EntityInterface $entity, ?CacheableMetadata $cacheability = NULL) {
     $operations = parent::getDefaultOperations($entity, $cacheability);
 
     $destination = $this->redirectDestination->getAsArray();
