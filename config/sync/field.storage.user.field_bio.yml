@@ -3,14 +3,14 @@ langcode: und
 status: true
 dependencies:
   module:
-    - text
+    - text_with_summary
     - user
 id: user.field_bio
 field_name: field_bio
 entity_type: user
 type: text_with_summary
 settings: {  }
-module: text
+module: text_with_summary
 locked: false
 cardinality: 1
 translatable: true

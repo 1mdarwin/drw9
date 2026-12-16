@@ -31,6 +31,7 @@ content:
     weight: 0
     region: content
 hidden:
+  created: true
   field_bio: true
   field_name_full: true
   field_rol: true

@@ -13,7 +13,7 @@ dependencies:
     - file
     - metatag
     - path
-    - text
+    - text_with_summary
 id: node.story.default
 targetEntityType: node
 bundle: story
@@ -110,5 +110,10 @@ content:
     region: content
     settings:
       progress_indicator: throbber
+    third_party_settings: {  }
+  url_redirects:
+    weight: 50
+    region: content
+    settings: {  }
     third_party_settings: {  }
 hidden: {  }

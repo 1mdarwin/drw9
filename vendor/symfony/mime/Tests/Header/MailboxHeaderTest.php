@@ -79,6 +79,12 @@ class MailboxHeaderTest extends TestCase
         $this->assertSame('=?utf-8?Q?Fab=C3=AFen__P=C3=B6tencier?= <fabïen@symfony.com>', $header->getBodyAsString());
     }
 
+    public function testBackslashIsEncodedInNonAsciiName()
+    {
+        $header = new MailboxHeader('Sender', new Address('jorg@example.com', 'Jörg CORP\schmidt'));
+        $this->assertSame('=?utf-8?Q?J=C3=B6rg_CORP=5Cschmidt?= <jorg@example.com>', $header->getBodyAsString());
+    }
+
     public function testSpacesBetweenEncodedWordsAreNotDropped()
     {
         // decoders ignore linear whitespace between two adjacent encoded words (RFC 2047 section 6.2),
@@ -101,5 +107,17 @@ class MailboxHeaderTest extends TestCase
 
         $header = new MailboxHeader('Sender', new Address('fabien@symfony.com', 'Fabien Potencier'));
         $this->assertEquals('Sender: Fabien Potencier <fabien@symfony.com>', $header->toString());
+    }
+
+    public function testLongDisplayNameThatIsNotAPhraseIsQuoted()
+    {
+        $name = str_repeat('a', 30).str_repeat(' ', 50000).'@';
+        $header = new MailboxHeader('Sender', new Address('fabien@symfony.com', $name));
+
+        $start = microtime(true);
+        $body = $header->getBodyAsString();
+
+        $this->assertLessThan(1, microtime(true) - $start);
+        $this->assertSame('"'.$name.'" <fabien@symfony.com>', $body);
     }
 }

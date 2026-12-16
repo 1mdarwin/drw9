@@ -39,7 +39,7 @@ filters:
     status: true
     weight: -10
     settings:
-      allowed_html: '<br> <p> <h2 id> <h3 id> <h4 id> <h5 id> <h6 id> <cite> <dl> <dt> <dd> <a hreflang href> <blockquote cite> <ul type> <ol type start> <strong> <em> <code> <li> <drupal-media data-entity-type data-entity-uuid alt>'
+      allowed_html: '<a hreflang href> <blockquote cite> <br> <cite> <code> <dd> <dl> <drupal-media data-entity-type data-entity-uuid alt> <dt> <em> <h2 id> <h3 id> <h4 id> <h5 id> <h6 id> <li> <ol type start> <p> <strong> <ul type>'
       filter_html_help: true
       filter_html_nofollow: false
   filter_url:

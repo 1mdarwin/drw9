@@ -76,6 +76,36 @@ class AddressTest extends TestCase
         $this->assertSame('user@example(c@mment).test', $a->getAddress());
     }
 
+    #[DataProvider('provideAddrSpecsWithSpecials')]
+    public function testConstructorWithSpecialsInQuotedStringsCommentsAndDomainLiterals(string $address)
+    {
+        $a = new Address($address);
+
+        $this->assertSame($address, $a->getAddress());
+    }
+
+    public static function provideAddrSpecsWithSpecials(): iterable
+    {
+        yield 'quoted string' => ['"a,b:c;<d>"@example.com'];
+        yield 'quoted pair' => ['"a\\"b(c"@example.com'];
+        yield 'comment in the domain' => ['user@example(a,b;c).test'];
+        yield 'domain-literal' => ['user@[127.0.0.1]'];
+    }
+
+    #[DataProvider('provideMoreThanOneAddrSpec')]
+    public function testConstructorWithMoreThanOneAddrSpec(string $address)
+    {
+        $this->expectException(RfcComplianceException::class);
+
+        new Address($address);
+    }
+
+    public static function provideMoreThanOneAddrSpec(): iterable
+    {
+        yield 'list after a quoted at sign' => ['"a@b"@example.com,c'];
+        yield 'list in the domain' => ['a@example.com,b'];
+    }
+
     #[DataProvider('provideAddressesWithControlCharacters')]
     public function testConstructorRejectsControlCharactersInAddress(string $address)
     {
@@ -134,6 +164,36 @@ class AddressTest extends TestCase
         Address::create('<fabien@symfony');
     }
 
+    #[DataProvider('provideAddrSpecsWithAngleBrackets')]
+    public function testCreateWithAnAddrSpecThatHoldsAngleBrackets(string $addrSpec)
+    {
+        $address = Address::create($addrSpec);
+
+        $this->assertSame($addrSpec, $address->getAddress());
+        $this->assertSame('', $address->getName());
+    }
+
+    public static function provideAddrSpecsWithAngleBrackets(): iterable
+    {
+        yield 'quoted local part' => ['"<jane@example.org>"@example.com'];
+        yield 'comment in the domain' => ['jane@example(<jane@example.org>).com'];
+        yield 'domain-literal' => ['jane@[<jane@example.org>]'];
+    }
+
+    #[DataProvider('provideInvalidAddrSpecsWithAngleBrackets')]
+    public function testCreateWithAnInvalidAddrSpecThatHoldsAngleBrackets(string $addrSpec)
+    {
+        $this->expectException(RfcComplianceException::class);
+
+        Address::create($addrSpec);
+    }
+
+    public static function provideInvalidAddrSpecsWithAngleBrackets(): iterable
+    {
+        yield 'quoted string followed by an atom' => ['"<jane@example.org>".jane@example.com'];
+        yield 'domain after the closing angle bracket' => ['jane <jane@example.org>@example.com'];
+    }
+
     #[DataProvider('fromStringProvider')]
     public function testCreateWithString($string, $displayName, $addrSpec)
     {
@@ -143,6 +203,35 @@ class AddressTest extends TestCase
         $fromToStringAddress = Address::create($address->toString());
         $this->assertEquals($displayName, $fromToStringAddress->getName());
         $this->assertEquals($addrSpec, $fromToStringAddress->getAddress());
+    }
+
+    #[DataProvider('displayNameRoundTripProvider')]
+    public function testCreateFromToStringKeepsTheDisplayName(string $name)
+    {
+        $address = new Address('fabien@symfony.com', $name);
+
+        $this->assertSame($name, Address::create($address->toString())->getName());
+    }
+
+    public static function displayNameRoundTripProvider(): iterable
+    {
+        yield 'quote' => ['Fabien "Potencier'];
+        yield 'backslash' => ['Fabien \\ Potencier'];
+        yield 'trailing backslash' => ['Fabien\\'];
+        yield 'quoted' => ['"Fabien"'];
+        yield 'single quoted' => ["'Fabien'"];
+        yield 'angle bracket' => ['Fabien <Potencier'];
+        yield 'long' => [str_repeat('a"', 10000)];
+    }
+
+    public function testCreateWithQuotedDisplayName()
+    {
+        $this->assertSame('Fab"ien', Address::create('"Fab\\"ien" <fabien@symfony.com>')->getName());
+        $this->assertSame('Fabien', Address::create("'Fabien' <fabien@symfony.com>")->getName());
+        $this->assertSame("Fabien 'Boss'", Address::create("\"Fabien 'Boss'\" <fabien@symfony.com>")->getName());
+        // only the escapes that toString() writes are removed
+        $this->assertSame('ACME\\Sales', Address::create('"ACME\\Sales" <sales@example.com>')->getName());
+        $this->assertSame("O\\'Brien", Address::create("\"O\\'Brien\" <obrien@example.com>")->getName());
     }
 
     public function testCreateWrongArg()
@@ -236,6 +325,11 @@ class AddressTest extends TestCase
             [
                 'Jane Doe <example@example.com>discarded',
                 'Jane Doe',
+                'example@example.com',
+            ],
+            [
+                '"example@example.com" <example@example.com>',
+                'example@example.com',
                 'example@example.com',
             ],
         ];

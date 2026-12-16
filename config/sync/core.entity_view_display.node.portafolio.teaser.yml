@@ -13,7 +13,7 @@ dependencies:
     - field.field.node.portafolio.upload
     - node.type.portafolio
   module:
-    - text
+    - text_with_summary
     - user
 id: node.portafolio.teaser
 targetEntityType: node

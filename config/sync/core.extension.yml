@@ -59,6 +59,7 @@ module:
   search: 0
   search_help: 0
   search_node: 0
+  search_user: 0
   shortcut: 0
   simple_sitemap: 0
   slick: 0
@@ -70,6 +71,7 @@ module:
   system: 0
   taxonomy: 0
   text: 0
+  text_with_summary: 0
   token: 0
   toolbar: 0
   twig: 0

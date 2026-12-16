@@ -10,7 +10,7 @@ dependencies:
     - field.field.node.story.upload
     - node.type.story
   module:
-    - text
+    - text_with_summary
     - user
 id: node.story.teaser
 targetEntityType: node
