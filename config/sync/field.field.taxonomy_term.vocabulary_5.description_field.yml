@@ -6,7 +6,7 @@ dependencies:
     - field.storage.taxonomy_term.description_field
     - taxonomy.vocabulary.vocabulary_5
   module:
-    - text
+    - text_with_summary
 id: taxonomy_term.vocabulary_5.description_field
 field_name: description_field
 entity_type: taxonomy_term
@@ -20,4 +20,5 @@ default_value_callback: ''
 settings:
   display_summary: false
   required_summary: false
+  allowed_formats: {  }
 field_type: text_with_summary

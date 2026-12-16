@@ -4,13 +4,13 @@ status: true
 dependencies:
   module:
     - taxonomy
-    - text
+    - text_with_summary
 id: taxonomy_term.description_field
 field_name: description_field
 entity_type: taxonomy_term
 type: text_with_summary
 settings: {  }
-module: text
+module: text_with_summary
 locked: false
 cardinality: 1
 translatable: true

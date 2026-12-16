@@ -11,7 +11,7 @@ dependencies:
   module:
     - image
     - path
-    - text
+    - text_with_summary
     - user
 _core:
   default_config_hash: K-1rBM8mTIkFp9RqOC2tMRUukOQ1xbRCfSKK8dEddnA

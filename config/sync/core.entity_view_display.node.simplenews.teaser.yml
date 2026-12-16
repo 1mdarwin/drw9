@@ -11,7 +11,7 @@ dependencies:
     - field.field.node.simplenews.field_simplenews_term
     - node.type.simplenews
   module:
-    - text
+    - text_with_summary
     - user
 id: node.simplenews.teaser
 targetEntityType: node

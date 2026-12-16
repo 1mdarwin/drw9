@@ -18,7 +18,7 @@ dependencies:
     - image
     - metatag
     - path
-    - text
+    - text_with_summary
 id: node.blog.default
 targetEntityType: node
 bundle: blog
@@ -144,5 +144,10 @@ content:
     region: content
     settings:
       progress_indicator: throbber
+    third_party_settings: {  }
+  url_redirects:
+    weight: 50
+    region: content
+    settings: {  }
     third_party_settings: {  }
 hidden: {  }

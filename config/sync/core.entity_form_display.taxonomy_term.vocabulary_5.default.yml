@@ -8,7 +8,7 @@ dependencies:
     - taxonomy.vocabulary.vocabulary_5
   module:
     - path
-    - text
+    - text_with_summary
 id: taxonomy_term.vocabulary_5.default
 targetEntityType: taxonomy_term
 bundle: vocabulary_5

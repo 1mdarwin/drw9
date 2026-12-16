@@ -59,4 +59,5 @@ content:
     weight: 0
     region: left
 hidden:
+  created: true
   langcode: true

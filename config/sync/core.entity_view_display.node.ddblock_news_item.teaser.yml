@@ -15,7 +15,7 @@ dependencies:
     - node.type.ddblock_news_item
   module:
     - image
-    - text
+    - text_with_summary
     - user
 id: node.ddblock_news_item.teaser
 targetEntityType: node
@@ -70,9 +70,9 @@ content:
     weight: 100
     region: content
   share_everywhere:
-    weight: 10
     settings: {  }
     third_party_settings: {  }
+    weight: 10
     region: content
 hidden:
   comment_node_ddblock_news_item: true

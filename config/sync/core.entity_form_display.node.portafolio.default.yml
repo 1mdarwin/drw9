@@ -19,7 +19,7 @@ dependencies:
     - link
     - metatag
     - path
-    - text
+    - text_with_summary
 id: node.portafolio.default
 targetEntityType: node
 bundle: portafolio
@@ -143,5 +143,10 @@ content:
     region: content
     settings:
       progress_indicator: throbber
+    third_party_settings: {  }
+  url_redirects:
+    weight: 50
+    region: content
+    settings: {  }
     third_party_settings: {  }
 hidden: {  }
